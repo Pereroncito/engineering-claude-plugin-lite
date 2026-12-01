@@ -11,7 +11,7 @@ Markdown only: no scripts, no hooks, nothing to install but the files. It runs o
 whole plugin fits in an email attachment.
 
 ```
-/engineering-flow:feature add CSV export to the reports page
+/pereroncito:feature add CSV export to the reports page
 
  understand ─► P1 scope ─► increments + plans ─► P2 ─► for each increment:
  (research,                 (one spec each,             plan ─► build ─► cold review ─► evidence ─► your gate
@@ -40,19 +40,19 @@ whole plugin fits in an email attachment.
 As a plugin, from GitHub:
 
 ```
-/plugin marketplace add OWNER/engineering-claude-plugin-lite
-/plugin install engineering-flow@engineering-claude-plugin-lite
+/plugin marketplace add Pereroncito/engineering-claude-plugin-lite
+/plugin install pereroncito@engineering-claude-plugin-lite
 ```
 
 Or copy the files (no marketplace access needed, e.g. on a managed laptop): put
-`plugins/engineering-flow/skills/*` into your project's `.claude/skills/` and `plugins/engineering-flow/agents/*`
+`plugins/pereroncito/skills/*` into your project's `.claude/skills/` and `plugins/pereroncito/agents/*`
 into `.claude/agents/`. The commands are then `/feature`, `/investigate`, `/retro`, `/setup`, and the flow finds the
 agents by their plain names.
 
-Then, in your project: `/engineering-flow:setup`.
+Then, in your project: `/pereroncito:setup`.
 
 ## Setup on an existing project
-`/engineering-flow:setup` is made for big, established codebases (a multi-module Maven or Gradle build, a Python
+`/pereroncito:setup` is made for big, established codebases (a multi-module Maven or Gradle build, a Python
 monorepo, a Django app). It reads; it changes nothing but the flow's config, and it installs nothing itself.
 1. **Finds the parts.** From the build files and CI, the modules a change usually stays inside, grouped into a few
    builders, each with its paths and its rules (`CLAUDE.md`, the linter configs). You confirm the grouping.
@@ -65,23 +65,23 @@ monorepo, a Django app). It reads; it changes nothing but the flow's config, and
    It offers to allow the check commands in `.claude/settings.json`, so they don't prompt every run.
 4. **Models and gates.** One question each: models per step, a gate per increment or per feature, who commits.
 5. **Writes and verifies** `.claude/flow/config.yml`: every agent and skill exists, every path exists, every check
-   is green. `/engineering-flow:setup check` runs that verification again later.
+   is green. `/pereroncito:setup check` runs that verification again later.
 
 Parts of it alone: `setup builders`, `setup steps`, `setup models`, `setup plugins`.
 
 ## Commands
 | Command | What it does |
 |---|---|
-| `/engineering-flow:feature <what to build>` | The whole flow, from the first question to the close |
-| `/engineering-flow:feature resume <slug>` | Continues a feature from its files, in a new session |
-| `/engineering-flow:feature list` | The features and their next step |
-| `/engineering-flow:feature pr <number>` | Optional: a cold review of a pull request, and each of its comments checked against the code, with drafted replies (needs `gh`) |
-| `/engineering-flow:investigate <bug or question>` | Reproduces a bug and finds its root cause, with options and a recommendation; changes nothing |
-| `/engineering-flow:retro <slug>` | After a feature: at most three lessons or checks, written only if you pick them |
-| `/engineering-flow:setup` | Writes or updates the config |
+| `/pereroncito:feature <what to build>` | The whole flow, from the first question to the close |
+| `/pereroncito:feature resume <slug>` | Continues a feature from its files, in a new session |
+| `/pereroncito:feature list` | The features and their next step |
+| `/pereroncito:feature pr <number>` | Optional: a cold review of a pull request, and each of its comments checked against the code, with drafted replies (needs `gh`) |
+| `/pereroncito:investigate <bug or question>` | Reproduces a bug and finds its root cause, with options and a recommendation; changes nothing |
+| `/pereroncito:retro <slug>` | After a feature: at most three lessons or checks, written only if you pick them |
+| `/pereroncito:setup` | Writes or updates the config |
 
 ## The config
-`.claude/flow/config.yml`. Every key is optional; [the full reference](plugins/engineering-flow/skills/setup/references/config.yml)
+`.claude/flow/config.yml`. Every key is optional; [the full reference](plugins/pereroncito/skills/setup/references/config.yml)
 lists them with their defaults.
 
 ```yaml
@@ -115,11 +115,11 @@ The steps and who runs them:
 | Step | Runs in | Default agent |
 |---|---|---|
 | `brainstorm`, `interview`, `retro` | the main session, with you | (none: a skill at most) |
-| `research` | a sub-agent | `engineering-flow:researcher` |
-| `plan` | a sub-agent per increment | `engineering-flow:planner` |
-| `build` | a sub-agent per increment, per builder | `engineering-flow:builder` |
-| `review` | a sub-agent per increment | `engineering-flow:reviewer` |
-| `investigate` | a sub-agent | `engineering-flow:investigator` |
+| `research` | a sub-agent | `pereroncito:researcher` |
+| `plan` | a sub-agent per increment | `pereroncito:planner` |
+| `build` | a sub-agent per increment, per builder | `pereroncito:builder` |
+| `review` | a sub-agent per increment | `pereroncito:reviewer` |
+| `investigate` | a sub-agent | `pereroncito:investigator` |
 
 The lessons file uses the same names (`## plan`, `## build`, `## review`, `## investigate`), and each step reads
 only its own heading.

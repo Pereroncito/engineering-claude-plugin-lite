@@ -25,7 +25,7 @@ effort of every sub-agent step that sets none, `flow` the folders, gates and cap
 defaults in [../setup/references/config.yml](../setup/references/config.yml) and suggest `/setup` once.
 
 **Calling a step's sub-agent.** Agent tool, `subagent_type` = the step's `agent` (for `build`: the builder's, else
-the step's). When the session has no such agent type and its name starts with `engineering-flow:` (the files were
+the step's). When the session has no such agent type and its name starts with `pereroncito:` (the files were
 copied into `.claude/` instead of installed), use the name without the prefix. `model` and `effort`: the builder's,
 else the step's, else `defaults`; leave a value out when it is `inherit` or empty, and the agent runs on the
 session's. The prompt is a file path plus a few lines, never the conversation:

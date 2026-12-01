@@ -4,7 +4,7 @@ private slipped in. No dependencies: python3 tests/check.py"""
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLUGIN = os.path.join(ROOT, 'plugins', 'engineering-flow')
+PLUGIN = os.path.join(ROOT, 'plugins', 'pereroncito')
 fails = []
 
 
@@ -71,7 +71,7 @@ retro = read(os.path.join(PLUGIN, 'skills', 'retro', 'SKILL.md'))
 for s, agent in [('plan', 'planner'), ('build', 'builder'), ('review', 'reviewer'), ('investigate', 'investigator')]:
     check(f'`## {s}`' in retro and f'`## {s}`' in read(os.path.join(PLUGIN, 'agents', agent + '.md')),
           f'the {s} step\'s lessons heading is the same in the retro and the {agent} agent')
-    check(f'agent: engineering-flow:{agent}' in ref, f'the {s} step\'s default agent is engineering-flow:{agent}')
+    check(f'agent: pereroncito:{agent}' in ref, f'the {s} step\'s default agent is pereroncito:{agent}')
 check(not re.search(r'\broles?\b', ref + texts), 'no "role" left: the config and the skills say "step"')
 
 # setup: big projects and other plugins

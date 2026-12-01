@@ -7,7 +7,7 @@ workflow on its own** (it plans, then builds, then reviews, commits or merges) d
 already runs that workflow, and the two would fight over the order.
 
 ## Skills or agents?
-Give a step other plugins' know-how as **skills**, and keep the flow's own **agents** (`engineering-flow:planner`,
+Give a step other plugins' know-how as **skills**, and keep the flow's own **agents** (`pereroncito:planner`,
 `builder`, `reviewer`, `researcher`, `investigator`). Those agents know the flow's files: where the plan goes, how a
 review round is written, which status comes next. Another plugin's agent doesn't, and the flow would stall. To change
 how an agent works, copy the flow's agent into `.claude/agents/<name>.md`, edit it, and set `agent: <name>`.

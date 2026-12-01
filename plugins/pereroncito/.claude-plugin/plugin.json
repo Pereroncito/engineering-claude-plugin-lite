@@ -1,10 +1,10 @@
 {
-  "name": "engineering-flow",
+  "name": "pereroncito",
   "version": "0.1.0",
   "description": "A config-driven feature flow: understand, scope, small increments each planned, built and cold-reviewed by separate sub-agents, your gate after each, and a retro that teaches each step only its own lessons.",
-  "author": { "name": "OWNER" },
-  "homepage": "https://github.com/OWNER/engineering-claude-plugin-lite",
-  "repository": "https://github.com/OWNER/engineering-claude-plugin-lite",
+  "author": { "name": "Pereroncito" },
+  "homepage": "https://github.com/Pereroncito/engineering-claude-plugin-lite",
+  "repository": "https://github.com/Pereroncito/engineering-claude-plugin-lite",
   "license": "MIT",
   "keywords": ["workflow", "feature", "subagents", "orchestration", "code-review", "tdd", "retro"]
 }
