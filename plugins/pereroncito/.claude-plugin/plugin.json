@@ -5,6 +5,6 @@
   "author": { "name": "Pereroncito" },
   "homepage": "https://github.com/Pereroncito/engineering-claude-plugin-lite",
   "repository": "https://github.com/Pereroncito/engineering-claude-plugin-lite",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "keywords": ["workflow", "feature", "subagents", "orchestration", "code-review", "tdd", "retro"]
 }

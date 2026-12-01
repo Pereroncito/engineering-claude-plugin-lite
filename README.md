@@ -165,4 +165,4 @@ Issues and pull requests are welcome. `python3 tests/check.py` checks the files 
 reference); CI runs it on every push.
 
 ## License
-MIT
+[Apache-2.0](LICENSE). Keep the [NOTICE](NOTICE) file in copies and forks.
