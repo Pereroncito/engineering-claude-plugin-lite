@@ -1,0 +1,22 @@
+# The flow's order and gates, with Superpowers' and Matt Pocock's skills doing the steps they are good at.
+# Install them first:
+#   /plugin install superpowers@claude-plugins-official
+#   /plugin marketplace add mattpocock/skills
+#   /plugin install mattpocock-skills@mattpocock
+# Copied into .claude/skills/ instead of installed, a skill has no prefix: `grill-me`.
+defaults:
+  model: sonnet
+  effort: medium
+
+steps:
+  brainstorm:  { skills: [superpowers:brainstorming] }
+  interview:   { skills: [mattpocock-skills:grill-me] }
+  plan:        { skills: [superpowers:writing-plans], model: opus, effort: high }
+  build:       { skills: [superpowers:test-driven-development], effort: high }
+  review:      { model: opus, effort: high }
+  investigate: { skills: [superpowers:systematic-debugging], model: opus, effort: high }
+
+builders:
+  - name: app
+    paths: ["."]
+    checks: ["npm run lint", "npm run typecheck", "npm test"]

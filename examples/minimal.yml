@@ -1,0 +1,5 @@
+# The smallest useful config: one app, its checks, everything else the defaults.
+builders:
+  - name: app
+    paths: ["."]
+    checks: ["npm run lint", "npm test"]

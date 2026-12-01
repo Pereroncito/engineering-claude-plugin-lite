@@ -1,0 +1,35 @@
+# A big Maven project: many modules, three parts. Each part's checks are scoped to its modules and run while
+# building; the full verify (integration tests, Testcontainers) runs once per increment, before the gate.
+defaults:
+  model: sonnet
+  effort: medium
+
+steps:
+  plan:   { model: opus, effort: high }
+  review: { model: opus, effort: high }
+  build:  { skills: [superpowers:test-driven-development] }
+
+builders:
+  - name: orders
+    paths: ["orders-service/", "orders-domain/"]
+    rules: ["CLAUDE.md", "orders-service/CLAUDE.md"]
+    checks:
+      - "./mvnw -q -o -pl orders-service -am compile"
+      - "./mvnw -q -o -pl orders-service,orders-domain test"
+      - "./mvnw -q -o spotless:check"
+    final_checks:
+      - "./mvnw -q -o -pl orders-service -am verify"
+  - name: billing
+    paths: ["billing-service/"]
+    checks:
+      - "./mvnw -q -o -pl billing-service -am compile"
+      - "./mvnw -q -o -pl billing-service test"
+    final_checks:
+      - "./mvnw -q -o -pl billing-service -am verify"
+  - name: shared
+    paths: ["common/"]                       # a change here affects every service: its final check builds them all
+    checks: ["./mvnw -q -o -pl common test"]
+    final_checks: ["./mvnw -q -o verify"]
+
+flow:
+  tracking: commits

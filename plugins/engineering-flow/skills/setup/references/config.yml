@@ -1,0 +1,63 @@
+# .claude/flow/config.yml: who does each step of /feature, /investigate and /retro.
+# Every key is optional. The values below are the defaults the flow uses when a key (or the whole file) is missing.
+#
+# One name per step, used everywhere: here, in the lessons file (## plan, ## build, ...) and in the flow's text.
+#
+#   step         who runs it          what it does
+#   brainstorm   main session         explores an idea with you before the interview
+#   interview    main session         the questions before scope (P1)
+#   research     sub-agent            answers one question, read-only, at most 30 lines with sources
+#   plan         sub-agent            writes one increment's Technical plan, verified against the real files
+#   build        sub-agent            builds one increment (one builder per part of the codebase, below)
+#   review       sub-agent            cold review of one increment or one pull request; runs no tests
+#   investigate  sub-agent            reproduces a bug, finds its cause; never changes the product
+#   retro        main session         turns what cost rounds into lessons and checks
+#
+# A step's keys:
+#   skills  skills to use at that step: the skill gives the method, the flow keeps the order and the files.
+#           A skill this session lists: an installed plugin's has its prefix (superpowers:writing-plans), one in
+#           .claude/skills/ has none. Empty: the flow's built-in way.
+#   agent   (sub-agent steps) the sub-agent type: this plugin's, or your own copy of it edited in
+#           .claude/agents/<name>.md (-> <name>). Another plugin's agent doesn't know the flow's files: give its
+#           know-how to the step as skills instead.
+#   model   (sub-agent steps) an alias the Agent tool accepts (opus, sonnet, haiku, ...), or inherit.
+#   effort  (sub-agent steps) low | medium | high | xhigh | max, or inherit.
+
+# For every sub-agent step that doesn't set its own. inherit: the main session's (the one you pick with /model).
+defaults:
+  model: inherit
+  effort: inherit
+
+steps:
+  brainstorm:  { skills: [] }
+  interview:   { skills: [] }
+  research:    { agent: engineering-flow:researcher, skills: [] }
+  plan:        { agent: engineering-flow:planner, skills: [] }
+  build:       { agent: engineering-flow:builder, skills: [] }       # every builder, unless the builder sets its own
+  review:      { agent: engineering-flow:reviewer, skills: [] }
+  investigate: { agent: engineering-flow:investigator, skills: [] }
+  retro:       { skills: [] }
+  # e.g. review: { agent: engineering-flow:reviewer, model: opus, effort: high, skills: [my-review-checklist] }
+
+# One builder per part of the codebase: the build step, per part. An increment names its builder; that increment's
+# plan and review steps also get the builder's `skills` and `rules`, so the plan, the code and the review hold the
+# same standard. A builder's agent, model and effort override steps.build's; its skills add to them.
+builders:
+  - name: app
+    paths: ["."]                     # the folders this builder may change
+    rules: [CLAUDE.md]               # files every step of this builder's increments reads
+    checks: []                       # commands run while building and fixing, and once more at the evidence step
+                                     # e.g. ["npm run lint", "npm test", "npm run build"]
+    final_checks: []                 # slow commands run only once per increment, at the evidence step before
+                                     # the gate: the full suite, integration tests, e.g. ["./mvnw -q verify"]
+    skills: []                       # e.g. [superpowers:test-driven-development]
+    # agent: engineering-flow:builder
+    # model: sonnet
+    # effort: high
+
+flow:
+  dir: .claude/flow                  # features, specs, evidence, research, lessons
+  gate: increment                    # increment: you approve each one | feature: one gate at the end
+  tracking: none                     # none: you commit | commits: builders commit locally on the feature branch
+  review_rounds: 3                   # blocking review rounds before the flow asks you what to do
+  lessons_per_reader: 15             # /retro keeps each step's lessons under this

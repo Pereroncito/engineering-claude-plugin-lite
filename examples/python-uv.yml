@@ -1,0 +1,17 @@
+# A Django project managed with uv. Fast checks while building; the whole suite and the migration check before
+# the gate.
+steps:
+  interview:   { skills: [mattpocock-skills:grill-me] }
+  investigate: { skills: [superpowers:systematic-debugging] }
+
+builders:
+  - name: backend
+    paths: ["src/", "tests/"]
+    checks:
+      - "uv run ruff check src tests"
+      - "uv run ruff format --check src tests"
+      - "uv run mypy src"
+      - "uv run pytest -q -m 'not slow' -n auto"
+    final_checks:
+      - "uv run pytest -q"
+      - "uv run python manage.py makemigrations --check --dry-run"

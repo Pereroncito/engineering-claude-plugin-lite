@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Checks the plugin's files: front matter, links, the config keys the skills name, the statuses, and that nothing
+private slipped in. No dependencies: python3 tests/check.py"""
+import os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PLUGIN = os.path.join(ROOT, 'plugins', 'engineering-flow')
+fails = []
+
+
+def check(ok, what, detail=''):
+    print(('ok    ' if ok else 'FAIL  ') + what + (f'\n      {detail}' if detail and not ok else ''))
+    if not ok: fails.append(what)
+
+
+def read(p):
+    with open(p, encoding='utf-8') as f: return f.read()
+
+
+def front(text):
+    m = re.match(r'^---\n(.*?)\n---\n', text, re.S)
+    if not m: return {}
+    return dict((k.strip(), v.strip()) for k, _, v in (l.partition(':') for l in m.group(1).splitlines() if ':' in l))
+
+
+def md_files():
+    for r, ds, fs in os.walk(ROOT):
+        ds[:] = [d for d in ds if d not in ('.git', 'node_modules')]
+        for f in fs:
+            if f.endswith('.md'): yield os.path.join(r, f)
+
+
+# skills and agents
+skills = sorted(os.listdir(os.path.join(PLUGIN, 'skills')))
+words = 0
+for s in skills:
+    p = os.path.join(PLUGIN, 'skills', s, 'SKILL.md')
+    f = front(read(p))
+    check(f.get('name') == s and f.get('description'), f'skill {s}: name matches its folder, has a description')
+    words += len(f.get('description', '').split())
+check(words <= 160, f'the skill descriptions every session lists stay short ({words} words)')
+check(len(read(os.path.join(PLUGIN, 'skills', 'feature', 'SKILL.md')).split()) <= 1200, 'the feature skill core is at most 1,200 words')
+for a in sorted(os.listdir(os.path.join(PLUGIN, 'agents'))):
+    f = front(read(os.path.join(PLUGIN, 'agents', a)))
+    check(f.get('name') == a[:-3] and f.get('description') and f.get('tools'), f'agent {a[:-3]}: name matches its file, has a description and tools')
+    check('Skill' in f.get('tools', ''), f'agent {a[:-3]} can load the skills the config gives it')
+reviewer = read(os.path.join(PLUGIN, 'agents', 'reviewer.md'))
+check('Edit' in front(reviewer)['tools'] and 'Write' not in front(reviewer)['tools'], 'the reviewer edits only its spec (no Write tool)')
+check("You read, you don't run" in reviewer, 'the reviewer runs no tests')
+
+# links
+for p in md_files():
+    for link in re.findall(r'\]\(([^)#\s]+)(?:#[^)]*)?\)', read(p)):
+        if re.match(r'[a-z]+:', link): continue
+        check(os.path.exists(os.path.normpath(os.path.join(os.path.dirname(p), link))), f'{os.path.relpath(p, ROOT)} links to {link}, which exists')
+
+# config keys the skills name exist in the reference
+ref = read(os.path.join(PLUGIN, 'skills', 'setup', 'references', 'config.yml'))
+keys = set(re.findall(r'^\s*-?\s*([a-z_]+):', ref, re.M)) | set(re.findall(r'[{,]\s*([a-z_]+):', ref))
+texts = ''.join(read(p) for p in md_files() if p.startswith(PLUGIN))
+for k in sorted(set(re.findall(r'`(?:flow|steps|defaults)\.([a-z_]+)`', texts))):
+    check(k in keys, f'config key {k} named in the skills is in the reference')
+for ex in sorted(os.listdir(os.path.join(ROOT, 'examples'))):
+    for k in set(re.findall(r'^\s*-?\s*([a-z_]+):', read(os.path.join(ROOT, 'examples', ex)), re.M)) | set(re.findall(r'[{,]\s*([a-z_]+):', read(os.path.join(ROOT, 'examples', ex)))):
+        check(k in keys, f'example {ex}: key {k} is in the reference')
+
+# one name per step: the config's steps are the lessons headings the agents and the retro read
+steps = re.findall(r'^  ([a-z]+):\s+\{', ref, re.M)
+check(steps == ['brainstorm', 'interview', 'research', 'plan', 'build', 'review', 'investigate', 'retro'], 'the config lists the eight steps', steps)
+retro = read(os.path.join(PLUGIN, 'skills', 'retro', 'SKILL.md'))
+for s, agent in [('plan', 'planner'), ('build', 'builder'), ('review', 'reviewer'), ('investigate', 'investigator')]:
+    check(f'`## {s}`' in retro and f'`## {s}`' in read(os.path.join(PLUGIN, 'agents', agent + '.md')),
+          f'the {s} step\'s lessons heading is the same in the retro and the {agent} agent')
+    check(f'agent: engineering-flow:{agent}' in ref, f'the {s} step\'s default agent is engineering-flow:{agent}')
+check(not re.search(r'\broles?\b', ref + texts), 'no "role" left: the config and the skills say "step"')
+
+# setup: big projects and other plugins
+setup = read(os.path.join(PLUGIN, 'skills', 'setup', 'SKILL.md'))
+check('final_checks' in setup and '`check`' in setup and 'Never install anything yourself' in setup,
+      'setup measures checks (final_checks for slow ones), has a check mode, and installs nothing itself')
+check('final_checks' in read(os.path.join(PLUGIN, 'agents', 'builder.md')) or 'final_check' in read(os.path.join(PLUGIN, 'agents', 'builder.md')),
+      'the builder runs the final checks at the evidence step')
+plugins = read(os.path.join(PLUGIN, 'skills', 'setup', 'references', 'plugins.md'))
+check('superpowers@claude-plugins-official' in plugins and 'mattpocock-skills@mattpocock' in plugins, 'setup knows how to install the plugins it suggests')
+
+# statuses: the template's list is the execute table's
+tpl = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'spec-template.md'))
+statuses = re.search(r'status: planning\s+# (.*)', tpl).group(1).split(' | ')
+table = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'execute.md'))
+for s in statuses:
+    check(f'`{s}`' in table, f'status {s} has a row in the execute table')
+
+# nothing private: this is the open version of a private flow
+private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)
+for p in list(md_files()) + [os.path.join(r, f) for r, _, fs in os.walk(ROOT) if '.git' not in r for f in fs if f.endswith(('.json', '.yml', '.py'))]:
+    if p == os.path.abspath(__file__): continue
+    m = private.search(read(p))
+    check(not m, f'{os.path.relpath(p, ROOT)} names nothing private', m and m.group(0))
+
+print('\n' + ('all passed' if not fails else f'{len(fails)} failed'))
+sys.exit(1 if fails else 0)

@@ -1,0 +1,32 @@
+# Several parts, each with its own builder, rules and checks. An increment touches one part; a feature that spans
+# parts gets one increment per part, the API first.
+defaults:
+  model: sonnet
+
+steps:
+  plan:   { model: opus, effort: high }
+  review: { model: opus, effort: high }
+
+builders:
+  - name: api
+    paths: ["services/api/"]
+    rules: ["services/api/CLAUDE.md"]
+    checks:
+      - "cd services/api && ruff check ."
+      - "cd services/api && pytest -q"
+  - name: web
+    paths: ["apps/web/"]
+    rules: ["apps/web/CLAUDE.md"]
+    skills: ["my-react-standards"]          # your own skill in .claude/skills/
+    checks:
+      - "npm --prefix apps/web run lint"
+      - "npm --prefix apps/web test"
+      - "npm --prefix apps/web run build"
+  - name: mobile
+    paths: ["apps/mobile/"]
+    agent: mobile-builder                   # your own agent in .claude/agents/mobile-builder.md
+    checks: ["npm --prefix apps/mobile test"]
+
+flow:
+  tracking: commits
+  review_rounds: 2
