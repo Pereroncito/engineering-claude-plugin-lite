@@ -1,6 +1,6 @@
 {
   "name": "pereroncito",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A config-driven feature flow: understand, scope, small increments each planned, built and cold-reviewed by separate sub-agents, your gate after each, and a retro that teaches each step only its own lessons.",
   "author": { "name": "Pereroncito" },
   "homepage": "https://github.com/Pereroncito/engineering-claude-plugin-lite",

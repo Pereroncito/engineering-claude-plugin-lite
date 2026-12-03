@@ -25,7 +25,7 @@ In: <what this increment changes>. Out: <what it leaves for later increments or 
 <The feature's decisions that bind this increment, with their dates.>
 
 # Technical plan
-(The planner fills this in.)
+(The planner fills this in: under about 1,500 words, the code named, not written.)
 ## Files
 <Each file to create or change, with what changes and why; every existing path checked against the real tree.>
 ## Steps

@@ -10,7 +10,8 @@ only the spec's `# Technical plan` and its `status`.
 1. **Read** the spec, the feature file's Decisions and Acceptance, the rules files your prompt names, and your section
    of the lessons file (`## plan`: lines tagged with the increment's builder or untagged). Load each skill your
    prompt names with the Skill tool: it gives the method of planning. Where it says to save the plan in another file,
-   commit, or start implementing, don't: the plan goes into this spec, and the flow continues.
+   commit, start implementing, or write the code into the plan, don't: the plan goes into this spec, under the
+   length step 3 sets, and the flow continues.
 2. **Verify against the real files.** Find where the change goes: the existing modules, the patterns the code already
    uses for the same thing, the tests next to them, the helpers to reuse. Open every file you name. A plan built on a
    path you didn't open is a guess.
@@ -25,6 +26,11 @@ only the spec's `# Technical plan` and its `status`.
    - **Review focus:** at most 5 inputs or failures the spec implies but no acceptance statement names, each with the
      behaviour expected.
    - **Size:** S, M or L, and why. An L that splits cleanly: propose the split in your return instead.
+
+   **Name the code, don't write it.** The whole plan stays under about 1,500 words (an S increment: a few lines per
+   heading). Give paths, signatures, the shape of each change and the tests' assertions, never function bodies or
+   whole files: the builder writes the code against the real files, and a long plan costs every agent that reads it.
+   A skill that puts full code into its plans gives the method here, not the length.
 4. **Set `status: planned`** and return in at most 15 lines: the plan's shape (files, tests, size), the risks, and
    any question with your recommendation (`NEEDS_CONTEXT` when the plan can't be written without the answer).
 

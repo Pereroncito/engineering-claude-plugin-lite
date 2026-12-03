@@ -30,7 +30,10 @@ whole plugin fits in an email attachment.
   approve, ask for a change, or park it. Nothing moves on without your words.
 - **Plans you can check.** A planner writes each increment's Technical plan against the real files: the files, the
   steps, the tests with their assertions, the expected results, and a short "review focus" of the edge cases the
-  reviewer checks first.
+  reviewer checks first. It names the code instead of writing it, in under about 1,500 words.
+- **Cheap small changes.** A rename or rewording you ask for at a gate is a light round: the builder makes it and
+  runs the checks, with no cold review. Several requests go into one round. The builder that made a round also
+  fixes it and makes its evidence, so it doesn't read the code twice.
 - **Files are the memory.** The feature file and the specs carry the decisions and each increment's status, so any
   session continues where the last one stopped (`resume`), and nothing is planned or built twice.
 - **Retro lessons per step.** `/retro` turns what cost a round into a check, a rule, or a one-line lesson for the one
@@ -152,7 +155,9 @@ Everything lives in `.claude/flow/` (commit it to share specs with your team, or
 ```
 
 An increment's `status` drives the flow: `planning → planned → building → reviewing ⇄ fixing → evidence → gate →
-done` (or `parked`, `blocked`). A resumed session reads it and continues; a spec with a plan is never planned again.
+done` (or `parked`, `blocked`); a light round goes from `building` straight to `gate`. A resumed session reads it and
+continues; a spec with a plan is never planned again. That is also why a long session is worth ending: at a gate,
+the flow suggests `resume <slug>` in a new session once its context has grown, and nothing is lost.
 
 ## What it doesn't do
 It is the lite version: the rules are instructions to the agents, not enforced by hooks. A reviewer is told not to

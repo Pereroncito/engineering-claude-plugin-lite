@@ -18,7 +18,7 @@ how an agent works, copy the flow's agent into `.claude/agents/<name>.md`, edit 
 | `brainstorm` | exploring an idea before deciding | Superpowers' `brainstorming` |
 | `interview` | one question at a time until the decisions are made | Matt Pocock's `grill-me`, `grill-with-docs` |
 | `research` | reading docs or code to answer one question | a documentation-lookup skill for your stack's libraries |
-| `plan` | how to write a plan a builder can follow | Superpowers' `writing-plans` |
+| `plan` | how to write a plan a builder can follow | Superpowers' `writing-plans` (the planner keeps its plans short and leaves out the code that skill would write) |
 | `build` | test-first work, the stack's idioms | Superpowers' `test-driven-development`, `verification-before-completion`; Matt Pocock's `tdd`; your stack's standards |
 | `review` | what to look for in a change | a review checklist skill; your team's own standards |
 | `investigate` | finding a root cause step by step | Superpowers' `systematic-debugging`; Matt Pocock's `diagnosing-bugs` |

@@ -90,6 +90,17 @@ table = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'execute.md
 for s in statuses:
     check(f'`{s}`' in table, f'status {s} has a row in the execute table')
 
+# what keeps a feature cheap: short plans, light rounds, the round's builder continued, a fresh session when long
+planner = read(os.path.join(PLUGIN, 'agents', 'planner.md'))
+builder = read(os.path.join(PLUGIN, 'agents', 'builder.md'))
+check('under about 1,500 words' in planner and "**Name the code, don't write it.**" in planner and 'under about 1,500 words' in tpl,
+      'the planner names the code instead of writing it, in under about 1,500 words')
+check('**A light round**' in table and '(light)' in table and '## Light mode' in builder and 'set `status: reviewing` instead' in builder,
+      'a rename or rewording at a gate is a light round, without a cold review unless it needs more')
+check('**One round per batch.**' in table and '**Continue the round\'s builder**' in table and '**Continued** (SendMessage)' in builder,
+      'requests join the running round; fix, evidence and rounds continue the round\'s builder')
+check('**Keep the session light.**' in table and 'resume <slug>' in table, 'at a gate the flow suggests resume in a new session once the context has grown')
+
 # nothing private: this is the open version of a private flow
 private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)
 for p in list(md_files()) + [os.path.join(r, f) for r, _, fs in os.walk(ROOT) if '.git' not in r for f in fs if f.endswith(('.json', '.yml', '.py'))]:

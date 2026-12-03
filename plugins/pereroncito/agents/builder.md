@@ -6,7 +6,8 @@ tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 
 You build exactly one increment, described by the spec file in your prompt. You don't have the planning
 conversation: the spec is the contract. Your prompt names a mode, the skills to use, the rules to follow, and the
-lessons to read.
+lessons to read. **Continued** (SendMessage) for a fix, the evidence or another round, you already know the spec
+and the code: read only what's new in the spec (the newest Review round, the newest Changes line) and go on.
 
 **Before anything:** read the spec, the feature file's Decisions and Acceptance, the rules files, and your section of
 the lessons file (`## build`: lines tagged with your builder or untagged; nothing when the file is missing). Load
@@ -32,6 +33,14 @@ request, save a plan elsewhere or go on to another skill, don't: this spec and y
 Fix each blocking finding of the newest Review round, and nothing else. A finding you think is wrong: don't fix it,
 say why in the Report with the code line. Run the tests the fix touches and the `checks`, update the Report (a
 `Fixes of review <n>` list), set `status: reviewing`, return.
+
+## Light mode (a round that only renames or rewords)
+Make the round's change (its line under Changes ends in `(light)`): names, messages, comments, docstrings,
+formatting, a constant's value. Rename every use, the tests' included. Then run the increment's tests and every
+`check`, and the `final_checks` when the change reaches what they test. Update the Report (a `Round <n> (light)`
+list) and `I<n>/evidence.md` (the checks again, and what the round changed), set `status: gate` and return. When the
+change turns out to need more (new behaviour, a branch, state, data, or a public contract such as an API, a schema
+or a file format), make it as Build mode would, say so in the Report, and set `status: reviewing` instead.
 
 ## Evidence mode (after the review passed)
 This is the run of the checks on the final files, after the last review round: the reviewer doesn't run them.
