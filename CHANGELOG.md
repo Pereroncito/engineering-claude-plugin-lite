@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+- The plugin is shown as Pereroncito Engineering Lite (its commands keep the `pereroncito:` prefix), by Kirill
+  Kolesnik (Pereroncito).
+
 ## 0.2.0
 - Plans stay under about 1,500 words and name the code instead of writing it, even when a configured skill (such as
   Superpowers' `writing-plans`) would put the code in.
