@@ -1,12 +1,13 @@
 {
   "name": "engineering-claude-plugin-lite",
-  "owner": { "name": "Pereroncito" },
+  "owner": { "name": "Kirill Kolesnik (Pereroncito)", "url": "https://github.com/Pereroncito" },
   "metadata": {
     "description": "A config-driven feature flow for Claude Code: plan with you, build in small increments with separate planner, builder and cold reviewer sub-agents, and your approval between them."
   },
   "plugins": [
     {
       "name": "pereroncito",
+      "displayName": "Pereroncito Engineering Lite",
       "source": "./plugins/pereroncito",
       "description": "Feature, investigate, retro and setup skills plus five generic sub-agents (researcher, investigator, planner, builder, reviewer). Which agents, skills, models and effort each step uses comes from .claude/flow/config.yml, so it orchestrates the plugins you already have (Superpowers, your own agents) instead of replacing them. Markdown only: no scripts, no hooks.",
       "category": "development"

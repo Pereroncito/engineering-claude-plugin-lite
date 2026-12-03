@@ -1,4 +1,6 @@
-# engineering-claude-plugin-lite
+# Pereroncito Engineering Lite
+
+The `pereroncito` plugin for Claude Code, by Kirill Kolesnik ([Pereroncito](https://github.com/Pereroncito)).
 
 A feature flow for [Claude Code](https://claude.com/claude-code) that keeps you in charge and the main session light.
 You plan the feature together; then it is built in small increments, and each one is **planned**, **built** and
