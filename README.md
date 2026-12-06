@@ -30,6 +30,11 @@ whole plugin fits in an email attachment.
   review round, right before your gate.
 - **Small increments with gates.** Each increment works end to end and is shown to you with its evidence. You
   approve, ask for a change, or park it. Nothing moves on without your words.
+- **Tests first, and the red is shown.** The builder takes one behaviour at a time: a test that fails on its
+  assertion, then just enough code to pass it, then a tidy-up with every test green. Before handing over, it runs the
+  new tests in a throwaway git worktree of the files as they were when the round started, where they must fail, and
+  writes that result in its Report as the **red check**. A test that passes there doesn't test the change, and the
+  reviewer blocks it. A fix of a behaviour finding gets its own failing test and red check.
 - **Plans you can check.** A planner writes each increment's Technical plan against the real files: the files, the
   steps, the tests with their assertions, the expected results, and a short "review focus" of the edge cases the
   reviewer checks first. It names the code instead of writing it, in under about 1,500 words.
@@ -163,7 +168,8 @@ the flow suggests `resume <slug>` in a new session once its context has grown, a
 
 ## What it doesn't do
 It is the lite version: the rules are instructions to the agents, not enforced by hooks. A reviewer is told not to
-edit code, and a builder to stay inside its paths; nothing stops them technically. There's no dashboard, no
+edit code, and a builder to stay inside its paths; nothing stops them technically. The red check is the builder's
+own run, written in its Report: the reviewer reads it, but nothing re-runs it. There's no dashboard, no
 recording, and no deploy step. If you need hard guarantees, add your own hooks (Claude Code's `PreToolUse`) next to
 it.
 
