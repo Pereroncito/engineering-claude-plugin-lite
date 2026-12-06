@@ -101,6 +101,15 @@ check('**One round per batch.**' in table and '**Continue the round\'s builder**
       'requests join the running round; fix, evidence and rounds continue the round\'s builder')
 check('**Keep the session light.**' in table and 'resume <slug>' in table, 'at a gate the flow suggests resume in a new session once the context has grown')
 
+# test-first: one behaviour at a time, red on the assertion, and a red check the reviewer can read
+check('**One behaviour at a time, red first.**' in builder and 'must fail on\n   its assertion' in builder and 'tidy what you wrote' in builder,
+      'the builder works one behaviour at a time, red on its assertion, then tidies with the tests green')
+check('3. **Red check.**' in builder and 'read-tree -u --reset <base>' in builder and 'find "$w" -type l -delete' in builder
+      and 'Red check: none, <why>' in builder and "fix's base" in builder,
+      'the builder runs the new tests at the round\'s base (a throwaway worktree, links removed first); a fix gets its own base')
+check('no `Red check:` for the round' in reviewer and 'passed at the base' in reviewer and '`Red check:`' in tpl,
+      'the reviewer blocks a missing or failed red check, and the spec template asks for it')
+
 # nothing private: this is the open version of a private flow
 private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)
 for p in list(md_files()) + [os.path.join(r, f) for r, _, fs in os.walk(ROOT) if '.git' not in r for f in fs if f.endswith(('.json', '.yml', '.py'))]:

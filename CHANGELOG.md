@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+- The builder works one behaviour at a time: a test that fails on its assertion (not on a missing import), just
+  enough code to pass it, then the next; with every test green it tidies what it wrote.
+- Red check: the builder runs the new tests in a throwaway git worktree of the round's base, with the project's
+  ignored folders linked in, where they must fail, and writes the result as `Red check:` in the Report. A fix takes
+  its own snapshot, and a behaviour finding gets its failing test and red check too.
+- The reviewer blocks new behaviour without a Red first line or Red check, a check that passed at the base, and a
+  `none` for a behaviour a test could show.
+
 ## 0.2.1
 - The plugin is shown as Pereroncito Engineering Lite (its commands keep the `pereroncito:` prefix), by Kirill
   Kolesnik (Pereroncito).

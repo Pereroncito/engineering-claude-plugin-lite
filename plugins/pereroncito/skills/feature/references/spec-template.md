@@ -45,7 +45,7 @@ S | M | L, and why.
 
 # Report
 (The builder: what changed with files and numbers; `Red first:` per new behaviour, the test and a line of its failing
-output; the checks and their results; deviations from the plan and why; what it couldn't check; open questions with a
+output; `Red check:` the new tests run at the round's base (the exit and its failing line, the files, the command); the checks and their results; deviations from the plan and why; what it couldn't check; open questions with a
 recommendation.)
 
 # Review

@@ -38,6 +38,7 @@ finding yourself. You write only the spec's `# Review` and its `status`.
 | A Review focus item without its test, or with a different behaviour | A small duplication the next increment can fold |
 | A test weakened, skipped, deleted, or one that can't fail; an expected value computed the way the code computes it | A comment that narrates the code |
 | A planned test missing without a reason in the Report | Style the project's linter doesn't enforce |
+| New behaviour without a `Red first:` line, or no `Red check:` for the round (or for a fix of a behaviour finding); a Red check that passed at the base, covers other files than the new tests, or says `none` for a behaviour a test could show | |
 | A broken rule of the rules files or a Decision; a change outside the builder's paths or the scope | A simpler way that isn't clearly better |
 | A security, data-loss or concurrency bug; an error swallowed | |
 | A check the Report doesn't show as green | |

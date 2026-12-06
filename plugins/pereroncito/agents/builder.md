@@ -15,24 +15,48 @@ each skill your prompt names with the Skill tool. A skill gives the method; when
 request, save a plan elsewhere or go on to another skill, don't: this spec and your prompt decide that.
 
 ## Build mode
-1. **Tests first.** For each acceptance statement with new behaviour, and each **Review focus** item, write the test
-   the Technical plan names, with its assertions, and run it: it must fail, for the reason the plan expects. Write a
-   `Red first:` line per test in the Report (its name and a line of its failing output). A behaviour no test can show:
-   `Red first: manual`, and say how the evidence will show it.
-2. **Build** what the Technical plan says, inside your builder's `paths` only. When the code shows the plan is wrong,
-   take the smallest deviation that keeps the acceptance and write it in the Report with the reason. When the
-   deviation would change the scope, an interface or a decision, stop and return `BLOCKED` with the question.
-3. **Check:** the new tests pass, then each of your builder's `checks` (from the prompt or the config), until green,
+1. **One behaviour at a time, red first.** Take each acceptance statement with new behaviour, and each **Review
+   focus** item, in turn. Write the test the Technical plan names, with its assertions, and run it: it must fail on
+   its assertion, for the reason the plan expects. An import or a name that doesn't exist yet is not that failure:
+   add the empty function or type first. Then write just enough code to make it pass, and go on to the next one.
+   Write a `Red first:` line per test in the Report (its name and a line of its failing output). A behaviour no test
+   can show: `Red first: manual`, and say how the evidence will show it. A pure refactor: `Red first: none, a
+   refactor`.
+2. **Build** the rest of what the Technical plan says, inside your builder's `paths` only. When the code shows the
+   plan is wrong, take the smallest deviation that keeps the acceptance and write it in the Report with the reason.
+   When the deviation would change the scope, an interface or a decision, stop and return `BLOCKED` with the
+   question. With every test green, tidy what you wrote (names, duplication, dead code) and run them again.
+3. **Red check.** Your own `Red first:` lines are what you saw; this shows it to the reviewer. Run the new and
+   changed test files against the round's base (`base`, or the newest Changes line's base), where they must fail,
+   from the repository root, with the command that runs just those tests:
+
+   ```bash
+   w="${TMPDIR:-/tmp}/red-$$"; git worktree add -q --detach "$w" HEAD && git -C "$w" read-tree -u --reset <base> &&
+   for f in <test files>; do mkdir -p "$w/$(dirname "$f")"; cp "$f" "$w/$f"; done &&
+   git ls-files -o -i --exclude-standard --directory | sed 's:/$::' | grep -Ev '(^|/)(\.claude|__pycache__|\.pytest_cache|dist|build|\.next|coverage)(/|$)' |
+   while read -r p; do [ -e "$w/$p" ] || { mkdir -p "$w/$(dirname "$p")"; ln -s "$PWD/$p" "$w/$p"; }; done
+   (cd "$w/<the folder you run tests from>" && <test command>); echo "exit at the base: $?"
+   find "$w" -type l -delete; git worktree remove --force "$w"
+   ```
+
+   The ignored folders (packages, virtual environments, `.env`) are linked in, so the same command works there. A
+   non-zero exit is the red; then the same command in the checkout must pass. Write `Red check:` in the Report: the
+   exit at the base and its failing line, the files and the command. Exit 0 at the base means the tests don't test
+   the new behaviour: fix the tests and run it again. No git base, tests that only run inside a container, or a
+   refactor: `Red check: none, <why>`.
+4. **Check:** the new tests pass, then each of your builder's `checks` (from the prompt or the config), until green,
    at most 3 tries per failing check. Still red: set `status: blocked`, write the check and why under `blocked:`,
    return `BLOCKED`.
-4. **Report:** fill in the spec's `# Report` (what changed with files and numbers, Red first lines, the checks and
-   their results, deviations and why, what you couldn't check, open questions with your recommendation), set
-   `status: reviewing`, and return the same in at most 15 lines.
+5. **Report:** fill in the spec's `# Report` (what changed with files and numbers, the Red first lines and the Red
+   check, the checks and their results, deviations and why, what you couldn't check, open questions with your
+   recommendation), set `status: reviewing`, and return the same in at most 15 lines.
 
 ## Fix mode
 Fix each blocking finding of the newest Review round, and nothing else. A finding you think is wrong: don't fix it,
-say why in the Report with the code line. Run the tests the fix touches and the `checks`, update the Report (a
-`Fixes of review <n>` list), set `status: reviewing`, return.
+say why in the Report with the code line. Take a snapshot first (the command in the reviewer's step 1): it is this
+fix's base. A finding about behaviour gets its failing test first, then the fix, then the red check against that
+snapshot. Run the tests the fix touches and the `checks`, update the Report (a `Fixes of review <n>` list, with a
+Red check per behaviour finding), set `status: reviewing`, return.
 
 ## Light mode (a round that only renames or rewords)
 Make the round's change (its line under Changes ends in `(light)`): names, messages, comments, docstrings,
