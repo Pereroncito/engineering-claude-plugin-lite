@@ -184,6 +184,8 @@ and lessons are files in `.claude/flow/` (or the `flow.dir` you set). It reaches
 - **Your project's own commands.** Builders run the checks in your config, and the investigator runs the project to
   reproduce a bug; whatever those commands reach (a package registry, a local dev server) is up to them.
 
+The full statement is in [PRIVACY.md](PRIVACY.md).
+
 ## Contributing
 Issues and pull requests are welcome. `python3 tests/check.py` checks the files (front matter, links, the config
 reference); CI runs it on every push.
