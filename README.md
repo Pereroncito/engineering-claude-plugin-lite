@@ -173,6 +173,17 @@ own run, written in its Report: the reviewer reads it, but nothing re-runs it. T
 recording, and no deploy step. If you need hard guarantees, add your own hooks (Claude Code's `PreToolUse`) next to
 it.
 
+## Data and network
+The plugin has no server and no connectors, and keeps nothing outside your project: its features, specs, evidence
+and lessons are files in `.claude/flow/` (or the `flow.dir` you set). It reaches other services only here:
+- **Web search and fetch.** The `research` and `investigate` steps may search the web and read pages (library and
+  API documentation), with Claude Code's WebSearch and WebFetch tools: the search words and the page addresses go
+  out, under your Claude Code permissions.
+- **GitHub, read-only.** `/pereroncito:feature pr` reads the pull request, its diff, comments and checks with your
+  signed-in `gh` CLI. It posts nothing: replies are drafted for you to post.
+- **Your project's own commands.** Builders run the checks in your config, and the investigator runs the project to
+  reproduce a bug; whatever those commands reach (a package registry, a local dev server) is up to them.
+
 ## Contributing
 Issues and pull requests are welcome. `python3 tests/check.py` checks the files (front matter, links, the config
 reference); CI runs it on every push.
