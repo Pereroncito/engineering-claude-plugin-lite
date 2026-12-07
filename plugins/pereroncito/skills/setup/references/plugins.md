@@ -16,7 +16,7 @@ how an agent works, copy the flow's agent into `.claude/agents/<name>.md`, edit 
 | Step | What fits | Examples to look for |
 |---|---|---|
 | `brainstorm` | exploring an idea before deciding | Superpowers' `brainstorming` |
-| `interview` | one question at a time until the decisions are made | Matt Pocock's `grill-me`, `grill-with-docs` |
+| `interview` | questions with recommended answers until the decisions are made | Matt Pocock's `grilling` |
 | `research` | reading docs or code to answer one question | a documentation-lookup skill for your stack's libraries |
 | `plan` | how to write a plan a builder can follow | Superpowers' `writing-plans` (the planner keeps its plans short and leaves out the code that skill would write) |
 | `build` | test-first work, the stack's idioms | Superpowers' `test-driven-development`, `verification-before-completion`; Matt Pocock's `tdd`; your stack's standards |
@@ -28,6 +28,10 @@ Not for a step (they run their own workflow): Superpowers' `subagent-driven-deve
 `requesting-code-review` and `finishing-a-development-branch`; Matt Pocock's `implement`, `implement-spec`,
 `to-spec` and `to-tickets`.
 
+Not for a step either: a skill whose front matter says `disable-model-invocation: true`. Only you can start it
+(`/grill-me`), so the flow can't load it; the session doesn't list it. Matt Pocock's `grill-me` and
+`grill-with-docs` are such skills; `grilling` is the one a step can use.
+
 ## Installing them
 - **Superpowers:** `/plugin install superpowers@claude-plugins-official`. Skills are named `superpowers:<skill>`.
 - **Matt Pocock's skills:** `/plugin marketplace add mattpocock/skills`, then
@@ -36,7 +40,7 @@ Not for a step (they run their own workflow): Superpowers' `subagent-driven-deve
   Discover, and search for the language (`java`, `python`, `kotlin`, ...). A language server plugin needs the
   language server itself installed on the machine; its description says which.
 - **No marketplace access** (a managed laptop): copy a plugin's `skills/<name>/` folders into the project's
-  `.claude/skills/`. Their names then have no prefix (`grill-me`, not `mattpocock-skills:grill-me`). Check the
+  `.claude/skills/`. Their names then have no prefix (`grilling`, not `mattpocock-skills:grilling`). Check the
   plugin's license allows it (both above are MIT).
 
 A plugin installed now is there in the next session.

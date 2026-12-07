@@ -1,7 +1,7 @@
 # A Django project managed with uv. Fast checks while building; the whole suite and the migration check before
 # the gate.
 steps:
-  interview:   { skills: [mattpocock-skills:grill-me] }
+  interview:   { skills: [mattpocock-skills:grilling] }
   investigate: { skills: [superpowers:systematic-debugging] }
 
 builders:
