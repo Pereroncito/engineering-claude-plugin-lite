@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+- Setup recommends Matt Pocock's `grilling` for the interview step. `grill-me` and `grill-with-docs` set
+  `disable-model-invocation`, so only you can start them and a step can't load them; setup now says so for any such
+  skill. The examples and README name `grilling`.
+- A new example: a FastAPI service with its own `.venv`, every step's agent, model and skills written out.
+
 ## 0.3.0
 - The builder works one behaviour at a time: a test that fails on its assertion (not on a missing import), just
   enough code to pass it, then the next; with every test green it tidies what it wrote.
