@@ -15,7 +15,7 @@
 #
 # A step's keys:
 #   skills  skills to use at that step: the skill gives the method, the flow keeps the order and the files.
-#           A skill this session lists: an installed plugin's has its prefix (superpowers:writing-plans), one in
+#           A skill this session lists: an installed plugin's has its prefix (<plugin>:<skill>), one in
 #           .claude/skills/ has none. Empty: the flow's built-in way.
 #   agent   (sub-agent steps) the sub-agent type: this plugin's, or your own copy of it edited in
 #           .claude/agents/<name>.md (-> <name>). Another plugin's agent doesn't know the flow's files: give its
@@ -31,13 +31,13 @@ defaults:
 steps:
   brainstorm:  { skills: [] }
   interview:   { skills: [] }
-  research:    { agent: pereroncito:researcher, skills: [] }
-  plan:        { agent: pereroncito:planner, skills: [] }
-  build:       { agent: pereroncito:builder, skills: [] }       # every builder, unless the builder sets its own
-  review:      { agent: pereroncito:reviewer, skills: [] }
-  investigate: { agent: pereroncito:investigator, skills: [] }
+  research:    { agent: "pereroncito:researcher", skills: [] }
+  plan:        { agent: "pereroncito:planner", skills: [] }
+  build:       { agent: "pereroncito:builder", skills: [] }       # every builder, unless the builder sets its own
+  review:      { agent: "pereroncito:reviewer", skills: [] }
+  investigate: { agent: "pereroncito:investigator", skills: [] }
   retro:       { skills: [] }
-  # e.g. review: { agent: pereroncito:reviewer, model: opus, effort: high, skills: [my-review-checklist] }
+  # e.g. review: { agent: "pereroncito:reviewer", model: opus, effort: high, skills: [my-review-checklist] }
 
 # One builder per part of the codebase: the build step, per part. An increment names its builder; that increment's
 # plan and review steps also get the builder's `skills` and `rules`, so the plan, the code and the review hold the
@@ -50,8 +50,8 @@ builders:
                                      # e.g. ["npm run lint", "npm test", "npm run build"]
     final_checks: []                 # slow commands run only once per increment, at the evidence step before
                                      # the gate: the full suite, integration tests, e.g. ["./mvnw -q verify"]
-    skills: []                       # e.g. [superpowers:test-driven-development]
-    # agent: pereroncito:builder
+    skills: []                       # e.g. ["<plugin>:<tdd-skill>"]
+    # agent: "pereroncito:builder"
     # model: sonnet
     # effort: high
     # visual: true                   # its increments are seen rather than read (a UI): they stop under gates risky

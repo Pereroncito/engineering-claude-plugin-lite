@@ -135,10 +135,10 @@ lists them with their defaults.
 defaults: { model: sonnet, effort: medium }    # every sub-agent step that sets none (or `inherit`: the session's)
 
 steps:                                         # one name per step, used everywhere
-  interview: { skills: [mattpocock-skills:grilling] }                       # main session
-  plan:      { skills: [superpowers:writing-plans], model: opus, effort: high }  # sub-agent
-  build:     { skills: [superpowers:test-driven-development] }               # sub-agent, every builder
-  review:    { agent: my-reviewer, model: opus, effort: high }               # sub-agent
+  interview: { skills: ["<plugin>:<interview-skill>"] }                            # main session
+  plan:      { skills: ["<plugin>:<planning-skill>"], model: opus, effort: high }  # sub-agent
+  build:     { skills: ["<plugin>:<tdd-skill>"] }                                  # sub-agent, every builder
+  review:    { agent: my-reviewer, model: opus, effort: high }                     # sub-agent
 
 builders:                                      # the build step, one per part of the codebase
   - name: api
@@ -173,11 +173,11 @@ The steps and who runs them:
 The lessons file uses the same names (`## plan`, `## build`, `## review`, `## investigate`), and each step reads
 only its own heading.
 
-More in [examples/](examples/): a minimal config, one with Superpowers, a monorepo, a multi-module Maven project,
-a Django project with uv, and a FastAPI service with every step spelled out.
+More in [examples/](examples/): a minimal config, one with other plugins' skills, a monorepo, a multi-module Maven
+project, a Django project with uv, and a FastAPI service with every step spelled out.
 
 **Skill names** are the ones your session lists: an installed plugin's skill has its plugin's prefix
-(`superpowers:writing-plans`, `mattpocock-skills:grilling`), a skill in `.claude/skills/` has none.
+(`<plugin>:<skill>`), a skill in `.claude/skills/` has none.
 
 **A configured skill gives the method; the flow keeps the order.** When a skill says to save its plan elsewhere, commit,
 or go on to the next skill, the flow's agents don't: the result goes into the spec and the flow continues. A skill

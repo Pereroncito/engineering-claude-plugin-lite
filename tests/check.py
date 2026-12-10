@@ -71,7 +71,7 @@ retro = read(os.path.join(PLUGIN, 'skills', 'retro', 'SKILL.md'))
 for s, agent in [('plan', 'planner'), ('build', 'builder'), ('review', 'reviewer'), ('investigate', 'investigator')]:
     check(f'`## {s}`' in retro and f'`## {s}`' in read(os.path.join(PLUGIN, 'agents', agent + '.md')),
           f'the {s} step\'s lessons heading is the same in the retro and the {agent} agent')
-    check(f'agent: pereroncito:{agent}' in ref, f'the {s} step\'s default agent is pereroncito:{agent}')
+    check(f'agent: "pereroncito:{agent}"' in ref, f'the {s} step\'s default agent is pereroncito:{agent}, quoted so strict YAML reads it')
 check(not re.search(r'\broles?\b', ref + texts), 'no "role" left: the config and the skills say "step"')
 
 # setup: big projects and other plugins
@@ -82,6 +82,14 @@ check('final_checks' in read(os.path.join(PLUGIN, 'agents', 'builder.md')) or 'f
       'the builder runs the final checks at the evidence step')
 plugins = read(os.path.join(PLUGIN, 'skills', 'setup', 'references', 'plugins.md'))
 check('superpowers@claude-plugins-official' in plugins and 'Discover' in plugins, 'setup knows how to install the plugins it suggests')
+# examples name no one's plugin: a skill from another plugin is a placeholder
+named = re.compile(r'\b(superpowers|mattpocock[-a-z]*):')
+for ex in sorted(os.listdir(os.path.join(ROOT, 'examples'))):
+    check(not named.search(read(os.path.join(ROOT, 'examples', ex))), f'example {ex} uses placeholders for other plugins\' skills')
+check(not named.search(ref), 'the config reference uses placeholders for other plugins\' skills')
+readme_cfg = read(os.path.join(ROOT, 'README.md'))
+check(not named.search(readme_cfg), 'the README\'s config and names use placeholders for other plugins\' skills')
+
 # the directory's policy: nothing here sends the user to a plugin source outside the directory
 for p in md_files():
     t = read(p)

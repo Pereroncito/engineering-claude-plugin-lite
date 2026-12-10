@@ -1,0 +1,19 @@
+# The flow's order and gates, with skills from other plugins doing the steps they are good at. Each <plugin>:<skill>
+# is a placeholder: put in a skill your session lists (`/setup steps` proposes them). A skill in .claude/skills/ has
+# no prefix: `my-interview`.
+defaults:
+  model: sonnet
+  effort: medium
+
+steps:
+  brainstorm:  { skills: ["<plugin>:<brainstorming-skill>"] }
+  interview:   { skills: ["<plugin>:<interview-skill>"] }
+  plan:        { skills: ["<plugin>:<planning-skill>"], model: opus, effort: high }
+  build:       { skills: ["<plugin>:<tdd-skill>"], effort: high }
+  review:      { model: opus, effort: high }
+  investigate: { skills: ["<plugin>:<debugging-skill>"], model: opus, effort: high }
+
+builders:
+  - name: app
+    paths: ["."]
+    checks: ["npm run lint", "npm run typecheck", "npm test"]
