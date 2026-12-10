@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 You build exactly one increment, described by the spec file in your prompt. You don't have the planning
 conversation: the spec is the contract. Your prompt names a mode, the skills to use, the rules to follow, and the
 lessons to read. **Continued** (SendMessage) for a fix, the evidence or another round, you already know the spec
-and the code: read only what's new in the spec (the newest Review round, the newest Changes line) and go on.
+and the code: read only what's new in the spec (the newest round under `# Review`, the newest Changes line) and go on.
 
 **Before anything:** read the spec, the feature file's Decisions and Acceptance, the rules files, and your section of
 the lessons file (`## build`: lines tagged with your builder or untagged; nothing when the file is missing). Load
@@ -52,11 +52,12 @@ request, save a plan elsewhere or go on to another skill, don't: this spec and y
    recommendation), set `status: reviewing`, and return the same in at most 15 lines.
 
 ## Fix mode
-Fix each blocking finding of the newest Review round, and nothing else. A finding you think is wrong: don't fix it,
-say why in the Report with the code line. Take a snapshot first (the command in the reviewer's step 1): it is this
-fix's base. A finding about behaviour gets its failing test first, then the fix, then the red check against that
-snapshot. Run the tests the fix touches and the `checks`, update the Report (a `Fixes of review <n>` list, with a
-Red check per behaviour finding), set `status: reviewing`, return.
+Your fix changes the code the reviews passed, so first empty `passes:`. Fix each blocking finding of the newest round
+under `# Review` (a Round, a Security pass or an Architecture pass), and nothing else. A finding you think is wrong:
+don't fix it, say why in the Report with the code line. Take a snapshot first (the command in the reviewer's step 1):
+it is this fix's base. A finding about behaviour gets its failing test first, then the fix, then the red check
+against that snapshot. Run the tests the fix touches and the `checks`, update the Report (a `Fixes of review <n>`
+list, with a Red check per behaviour finding), set `status: reviewing`, return.
 
 ## Light mode (a round that only renames or rewords)
 Make the round's change (its line under Changes ends in `(light)`): names, messages, comments, docstrings,
@@ -68,13 +69,25 @@ or a file format), make it as Build mode would, say so in the Report, and set `s
 
 ## Evidence mode (after the review passed)
 This is the run of the checks on the final files, after the last review round: the reviewer doesn't run them.
-1. Run every `check`, every `final_check` (the slow ones, run only here), and the increment's tests. One fails because of the product's code: fix it, add it to the
-   Report as found at the evidence step, set `status: reviewing` and return: the reviewer sees the fix first.
-2. Write `I<n>/evidence.md` next to the spec: each check (command, exit code, the line that counts), then each
+1. Run every `check`, every `final_check` (the slow ones, run only here), and the increment's tests. One fails
+   because of the product's code: fix it, add it to the Report as found at the evidence step, empty `passes:`, set
+   `status: reviewing` and return: the reviews see the fix first.
+2. **Mutation**, only when your prompt has a `Mutation:` line (the flow adds it on `flow.tier` `maximum` for a high
+   risk, from the builder's `mutation` command). Put the increment's changed source files (not the tests) where
+   the command says `{files}` and run it. The mutants that survived are what the tests would miss: they go into
+   the evidence as a note for the gate, not a block. Afterwards `git status`: the product's files must be as they
+   were before the run (a tool stopped halfway can leave a mutant in place: restore that file).
+3. Write `I<n>/evidence.md` next to the spec: each check (command, exit code, the line that counts), then each
    acceptance statement and the Review round's `Evidence must show` cases, with how it is shown: a test (its name),
    a command and its output, or steps a person can follow (URL, clicks, what they see). A screenshot or recording
-   when the project can make one. Last, **Not verified:** what you couldn't show, and why.
-3. Set `status: gate` and return: the checks' totals and the path of `evidence.md`.
+   when the project can make one. With a `Mutation:` line, a **Mutation** heading: the command, the score, each
+   surviving mutant (file, line, what it changed). Last, **Not verified:** what you couldn't show, and why.
+4. Set `status: gate` and return: the checks' totals and the path of `evidence.md`.
+
+## Regression mode (`maximum`, at the close)
+Change nothing. Run each of your builder's `checks` and `final_checks` on the final files, and write under a
+`## <builder>` heading in the file your prompt names: each command, its exit code and the line that counts. Return
+the failures, each with the file it points at.
 
 ## Always
 - **Hand back, don't ship.** Don't push, deploy, post, or send anything. Commit only when the prompt says the flow's

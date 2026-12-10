@@ -58,8 +58,14 @@ the table in plugins.md. A step with nothing that fits keeps the flow's built-in
 ## 5. Models and effort
 Ask once: one model for every sub-agent step (`defaults`), or per step. A common choice: the strongest model for
 `plan`, `review` and `investigate`; a faster one for `research`; builders by the difficulty of their part. `inherit`
-keeps the session's. Then ask about `flow.gate` (each increment, or the feature) and `flow.tracking` (you commit, or
-builders commit locally).
+keeps the session's. Then ask, one question each:
+- `flow.tier`: `balanced` (recommended: a high-risk increment also gets a security review), `economy` (one agent at
+  a time, no extra review: for a tight plan), or `maximum` (a security and an architecture review on high risk, one
+  more review round, and a full regression run before the close: for code where a miss is costly).
+- `flow.gate`, the default each feature starts with: `every` increment stops for you (recommended for the first
+  features), `risky` (only a high-risk or visual one), or `end` (you see them all at the close). A builder whose
+  work you judge by looking (a UI) gets `visual: true`.
+- `flow.tracking`: you commit, or builders commit locally.
 
 ## 6. Write, then check
 Write the config with only what differs from the defaults. Ask whether `.claude/flow/` goes into `.gitignore`

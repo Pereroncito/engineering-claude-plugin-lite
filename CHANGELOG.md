@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0
+- **Tiers.** `flow.tier` (`economy`, `balanced`, `maximum`; default `balanced`) decides which reviews run. Each plan
+  now ends with a `Risk:` line, and a high risk gets a security pass after the review on `balanced`, plus an
+  architecture pass on `maximum`, each through its own checklist (`security.md`, `architecture.md`). `maximum` also
+  allows one more review round, runs a builder's `mutation` command at the evidence step, and ends the feature with
+  a regression run: every check, and a review of the whole feature's diff. `economy` adds nothing and runs one
+  agent at a time.
+- **Gates per feature.** Start asks which increments stop for you: `every`, `risky` (high or unknown risk, or a
+  builder with `visual: true`) or `end`, written as `gates:` in the feature file; `flow.gate` is the default. An
+  increment that passes on its own is logged as `auto:`, shown first at the close, and the feature waits for your
+  approval there. A light round always stops. `gate: increment` and `gate: feature` still work, as `every` and `end`.
+- You can raise an increment's risk at P2; the reviewer flags one that should be high, and the flow raises it. A fix
+  or a change round clears the passes, so every required review sees it.
+- The retro counts gates asked against passed on their own, and what the extra passes found.
+
 ## 0.3.2
 - Setup suggests plugins only from the official plugin directory. It no longer gives the commands to add another
   marketplace; skills from elsewhere (Matt Pocock's, for example) stay as examples of what to look for, and skills

@@ -29,7 +29,8 @@ whole plugin fits in an email attachment.
   it doesn't run tests. The tests and checks run while building, and once more on the final files after the last
   review round, right before your gate.
 - **Small increments with gates.** Each increment works end to end and is shown to you with its evidence. You
-  approve, ask for a change, or park it. Nothing moves on without your words.
+  approve, ask for a change, or park it. You can let the safe ones pass on their own ([Tiers and
+  gates](#tiers-and-gates)), but the feature is never done without your words.
 - **Tests first, and the red is shown.** The builder takes one behaviour at a time: a test that fails on its
   assertion, then just enough code to pass it, then a tidy-up with every test green. Before handing over, it runs the
   new tests in a throwaway git worktree of the files as they were when the round started, where they must fail, and
@@ -45,6 +46,41 @@ whole plugin fits in an email attachment.
   session continues where the last one stopped (`resume`), and nothing is planned or built twice.
 - **Retro lessons per step.** `/retro` turns what cost a round into a check, a rule, or a one-line lesson for the one
   step that needs it. The plan step reads only its planning lessons; the review step only its own.
+
+## Tiers and gates
+Two settings decide how much the flow spends and how often it stops for you. Both live under `flow:` in the config;
+setup asks for them.
+
+**Risk.** Each plan ends with `Risk: high - <reasons>` or `Risk: low`. High means the increment touches
+authentication or permissions, money or credits, a migration or existing data, a public contract (an API, an event,
+a schema, a file format), concurrency, or secrets and personal data. You can raise it at the plan's approval ("I3 is
+risky"), and the reviewer flags a change that should have been high; nothing lowers it after that. A plan without
+the line counts as unknown.
+
+**`flow.tier`: which reviews run.**
+
+| Tier | Adds |
+|---|---|
+| `economy` | Nothing: one review per round, and one agent at a time, research and planning included |
+| `balanced` (default) | A **security pass** after the review, for a high risk |
+| `maximum` | A security and an **architecture pass** for a high risk, one more review round before it asks you, a mutation run at the evidence step (with a builder's `mutation` command), and a **regression run** of every check and a review of the whole feature's diff before the close |
+
+The passes read only what the increment changed, each through its own checklist
+([security](plugins/pereroncito/skills/feature/references/security.md),
+[architecture](plugins/pereroncito/skills/feature/references/architecture.md)). A fix sends the increment back
+through every pass.
+
+**`gates`: which increments stop for you,** chosen per feature at its start (the default is `flow.gate`):
+
+| `gates` | Stops at |
+|---|---|
+| `every` (default) | every increment |
+| `risky` | an increment whose risk is high or unknown, or whose builder has `visual: true` (a UI you judge by looking) |
+| `end` | none: you see them all at the close |
+
+A light round always stops: you asked for it, and no review read it. An increment that passes on its own is written
+to the gate log as `auto:`, and the close shows those first, with their evidence, and asks you to approve the
+feature. The old values `increment` and `feature` still work, as `every` and `end`.
 
 ## Install
 As a plugin, from GitHub:
@@ -73,7 +109,8 @@ monorepo, a Django app). It reads; it changes nothing but the flow's config, and
 3. **Looks at your other plugins.** For each step, what fits from the skills your session has, and for what's
    missing, how to add it from the plugin directory (Superpowers, a language server for your stack).
    It offers to allow the check commands in `.claude/settings.json`, so they don't prompt every run.
-4. **Models and gates.** One question each: models per step, a gate per increment or per feature, who commits.
+4. **Models, tier and gates.** One question each: models per step, the tier (which reviews run), which increments
+   stop for you, who commits.
 5. **Writes and verifies** `.claude/flow/config.yml`: every agent and skill exists, every path exists, every check
    is green. `/pereroncito:setup check` runs that verification again later.
 
@@ -113,9 +150,11 @@ builders:                                      # the build step, one per part of
     skills: ["my-react-standards"]
     checks: ["npm --prefix apps/web test", "npm --prefix apps/web run build"]
     final_checks: ["npm --prefix apps/web run e2e"]   # slow: once per increment, before the gate
+    visual: true                                      # seen, not read: it stops under gate: risky
 
 flow:
-  gate: increment                    # or `feature`: one gate at the end
+  tier: balanced                     # or `economy` / `maximum`: which reviews run
+  gate: every                        # or `risky` / `end`: which increments stop for you
   tracking: none                     # or `commits`: builders commit locally
   review_rounds: 3                   # blocking rounds before it asks you
 ```
@@ -162,7 +201,8 @@ Everything lives in `.claude/flow/` (commit it to share specs with your team, or
 ```
 
 An increment's `status` drives the flow: `planning → planned → building → reviewing ⇄ fixing → evidence → gate →
-done` (or `parked`, `blocked`); a light round goes from `building` straight to `gate`. A resumed session reads it and
+done` (or `parked`, `blocked`); a high risk adds a security and, on `maximum`, an architecture pass between
+`reviewing` and `evidence`; a light round goes from `building` straight to `gate`. A resumed session reads it and
 continues; a spec with a plan is never planned again. That is also why a long session is worth ending: at a gate,
 the flow suggests `resume <slug>` in a new session once its context has grown, and nothing is lost.
 

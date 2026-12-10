@@ -87,8 +87,15 @@ for p in md_files():
     t = read(p)
     check('marketplace add' not in t.replace('marketplace add Pereroncito/engineering-claude-plugin-lite', ''),
           f'{os.path.relpath(p, ROOT)} adds no other marketplace')
+check(not re.search(r'\b(npx|uvx|pipx run|bunx)\b', ref), 'the config reference runs no package fetched on the fly')
 for ex in sorted(os.listdir(os.path.join(ROOT, 'examples'))):
     check('marketplace add' not in read(os.path.join(ROOT, 'examples', ex)), f'example {ex} adds no other marketplace')
+
+# tiers and gates: which reviews run, and which increments stop for the user
+check(re.search(r'^\s*tier: balanced\s+#.*economy.*maximum', ref, re.M) and re.search(r'^\s*gate: every\s+#.*risky.*end', ref, re.M)
+      and re.search(r'increment = every.*feature = end', ref), 'the config reference has flow.tier and flow.gate (every | risky | end; increment and feature still read)')
+check(re.search(r'#\s*visual: true', ref) and re.search(r'#\s*mutation:', ref), 'a builder can set visual and a mutation command')
+check('`flow.tier`' in setup and '`every`' in setup and '`risky`' in setup, 'setup asks the tier and the gates')
 
 # statuses: the template's list is the execute table's
 tpl = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'spec-template.md'))
@@ -116,6 +123,61 @@ check('3. **Red check.**' in builder and 'read-tree -u --reset <base>' in builde
       'the builder runs the new tests at the round\'s base (a throwaway worktree, links removed first); a fix gets its own base')
 check('no `Red check:` for the round' in reviewer and 'passed at the base' in reviewer and '`Red check:`' in tpl,
       'the reviewer blocks a missing or failed red check, and the spec template asks for it')
+
+# tiers and gates: the risk mark, the gates question, economy one at a time
+planfile = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'plan.md'))
+feat_tpl = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'feature-template.md'))
+check('`Risk: high - <reasons>` or `Risk: low`' in planner and 'Risk: high - <reasons> | Risk: low' in tpl,
+      'the planner ends the plan with the Risk line, as the template shows')
+check(re.search(r'^risk:', tpl, re.M) and re.search(r'^risk_why:', tpl, re.M) and re.search(r'^passes:', tpl, re.M),
+      'the spec template has risk, risk_why and passes')
+check(re.search(r'^gates:', feat_tpl, re.M), 'the feature file carries its gates')
+check('`economy`' in planfile and 'one at a time' in planfile and 'I3 is risky' in planfile and '`gates`' in planfile
+      and 'light round always stops' in planfile, 'plan.md: economy runs research and plans one at a time, P2 shows the risk, Start asks the gates')
+
+# the extra reviews: security and architecture passes on high risk, the risk raised as a finding
+for f, words in (('security.md', ('Blocks:', 'authoris', 'injection', 'idempot', 'secret', 'personal data')),
+                 ('architecture.md', ('Blocks:', 'boundar', 'contract', 'migration', 'shared'))):
+    p = os.path.join(PLUGIN, 'skills', 'feature', 'references', f)
+    t = read(p) if os.path.exists(p) else ''
+    check(all(w.lower() in t.lower() for w in words) and t.count('Blocks:') >= 4, f'{f}: the checklist, each item saying what blocks')
+check('## Security mode' in reviewer and '## Architecture mode' in reviewer and '../skills/feature/references/security.md' in reviewer
+      and '../skills/feature/references/architecture.md' in reviewer, 'the reviewer has Security and Architecture modes, each reading its checklist')
+check('`passes:`' in reviewer and 'Passes due' in reviewer and 'Risk should be high' in reviewer and 'Security pass <k>' in reviewer,
+      'the reviewer records its pass, sets evidence only after the last pass due, and raises the risk as a finding')
+
+# the loop: the next review due, the gate decision per feature, the regression run on maximum
+skill = read(os.path.join(PLUGIN, 'skills', 'feature', 'SKILL.md'))
+check('**Required reviews.**' in table and 'Security mode' in table and 'Architecture mode' in table and '`passes`' in table
+      and 'Risk should be high' in table, 'execute.md: the reviewing row applies a raised risk and launches the next review due')
+check('+1 on `maximum`' in table and 'empty `passes`' in table, 'execute.md: maximum allows one more round; a fix or a change round empties the passes')
+check('`auto:' in table and '`risky`' in table and '`end`' in table and 'visual: true' in table and 'light round always stops' in table,
+      'execute.md: the gate decision per gates, logged as auto, light rounds always stop')
+check('**Regression run**' in table and "first increment's `base`" in table and 'never in parallel' in table,
+      "execute.md: maximum's regression run before the close; economy never builds in parallel")
+check('Approve <feature>?' in table, 'the close asks for approval when an increment passed without a gate')
+check('`gates`' in skill and 'Passes due' in skill and '`economy`' in skill,
+      "the feature skill: gates skip only where the feature's gates say, the prompt names the passes due, economy runs one agent at a time")
+
+# final review: a pass is cleared only by a code change, the reviewer decides by membership, a change round always stops
+fix_mode = builder.split('## Fix mode')[1].split('## ')[0]
+check('empty `passes:`' in fix_mode and 'empty `passes:`' not in reviewer and 'every name in `Passes due` is in `passes:`' in reviewer
+      and 'None due' in table, 'only a code change clears the passes; the reviewer sets evidence when every pass due is in passes')
+check('`round:` above 1' in table, 'a change round, asked at a gate, at the close or by the regression run, always stops')
+check('Security pass or an Architecture pass' in fix_mode and 'Security pass or an Architecture pass' in table,
+      'Fix mode fixes the newest round of whichever review blocked')
+check('`# Review`, its `passes:`' in reviewer, "the reviewer's own limits name the passes it writes")
+check('from now on' in table, 'the user can change the feature\'s gates at any gate')
+
+# mutation on maximum, the retro's counts, the release
+check('`mutation`' in builder and '`maximum`' in builder and 'not a block' in builder and 'git status' in builder,
+      "the builder runs its mutation command at the evidence step on maximum and high risk, and leaves the files as they were")
+check('`auto:`' in retro and 'passes' in retro.lower() and 'Security pass' in retro, 'the retro counts gates asked against auto-passed, and the extra passes')
+readme = read(os.path.join(ROOT, 'README.md'))
+check('## Tiers and gates' in readme and '`economy`' in readme and '`risky`' in readme, 'the README explains the tiers and the gates')
+version = re.search(r'"version": "([0-9.]+)"', read(os.path.join(PLUGIN, '.claude-plugin', 'plugin.json'))).group(1)
+check(version == '0.4.0' and read(os.path.join(ROOT, 'CHANGELOG.md')).split('\n## ')[1].startswith(version),
+      'version 0.4.0, the newest changelog entry', version)
 
 # nothing private: this is the open version of a private flow
 private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)

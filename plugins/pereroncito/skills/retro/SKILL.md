@@ -14,13 +14,17 @@ for the conversation; the facts and the destinations below still hold.
 ## 1. The facts, from the files
 For each slug: the feature file (Decisions, Gate log, Summary) and every spec in `features/<slug>/`: the Review
 rounds and their blocking findings, the Changes rounds (what the user asked to change at a gate), the `blocked:`
-questions, findings accepted as notes, parked increments, and the Report's deviations. Cite each fact as
-`<spec file>:<line>`. A fact you can't cite isn't one.
+questions, findings accepted as notes, parked increments, and the Report's deviations. Then how the tier and the
+gates worked: the increments that stopped at a gate against those that passed on their own (`auto:` in the Gate log),
+the extra passes (each Security pass and Architecture pass round and what it found), the risks raised during the
+build (`risk_why`), and the surviving mutants in the evidence. Cite each fact as `<spec file>:<line>`. A fact you
+can't cite isn't one.
 
 ## 2. What cost the most
 Rank, most costly first:
 1. **A lesson that didn't work:** a finding that a line in `lessons.md` was meant to prevent.
-2. **Escaped the reviewer:** a problem the user found at a gate that the review passed.
+2. **Escaped the reviewer:** a problem the user found at a gate that the review passed, or at the close in an
+   increment that passed without a gate (the gates were looser than this feature needed).
 3. **Repeated:** the same kind of finding in two or more increments or rounds.
 4. **Planned wrong:** a deviation or a `blocked:` question that the plan should have seen.
 5. **One-off:** the rest. Usually not worth a lesson.
@@ -28,8 +32,8 @@ Rank, most costly first:
 ## 3. First, the guardrail that should have caught it
 For each of the top items, ask what would have stopped it *without anyone remembering*: a check command in the
 builder's `checks` (a lint rule, a test, a type check), a rule in `CLAUDE.md` or a builder's `rules` file, a heading
-in the spec template, a config value (`review_rounds`, a builder's `paths`). A guardrail beats a lesson; a lesson is
-for what no check can see.
+in the spec template, a config value (`review_rounds`, a builder's `paths`, `visual`, `flow.tier`, `flow.gate`). A
+guardrail beats a lesson; a lesson is for what no check can see.
 
 ## 4. Where each one goes
 | What | Where |

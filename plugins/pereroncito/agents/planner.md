@@ -26,13 +26,18 @@ only the spec's `# Technical plan` and its `status`.
    - **Review focus:** at most 5 inputs or failures the spec implies but no acceptance statement names, each with the
      behaviour expected.
    - **Size:** S, M or L, and why. An L that splits cleanly: propose the split in your return instead.
+   - **Risk:** one line, `Risk: high - <reasons>` or `Risk: low`. High when the change touches authentication or
+     permissions, money or credits, a database migration or data that already exists, a public contract (an API,
+     an event, a file format, a schema), concurrency or ordering, or secrets and personal data. A high risk gets
+     extra reviews on the stronger tiers and stops for the user even when the feature skips most gates.
 
    **Name the code, don't write it.** The whole plan stays under about 1,500 words (an S increment: a few lines per
    heading). Give paths, signatures, the shape of each change and the tests' assertions, never function bodies or
    whole files: the builder writes the code against the real files, and a long plan costs every agent that reads it.
    A skill that puts full code into its plans gives the method here, not the length.
-4. **Set `status: planned`** and return in at most 15 lines: the plan's shape (files, tests, size), the risks, and
-   any question with your recommendation (`NEEDS_CONTEXT` when the plan can't be written without the answer).
+4. **Set `status: planned`** and return in at most 15 lines: the plan's shape (files, tests, size, the Risk line),
+   what could go wrong, and any question with your recommendation (`NEEDS_CONTEXT` when the plan can't be written
+   without the answer).
 
 The acceptance, scope and decisions are the user's: when the code shows one of them can't hold, don't plan around it.
 Return `BLOCKED` with what you found and your recommendation.
