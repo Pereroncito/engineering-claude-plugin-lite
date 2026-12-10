@@ -184,8 +184,8 @@ check('`auto:`' in retro and 'passes' in retro.lower() and 'Security pass' in re
 readme = read(os.path.join(ROOT, 'README.md'))
 check('## Tiers and gates' in readme and '`economy`' in readme and '`risky`' in readme, 'the README explains the tiers and the gates')
 version = re.search(r'"version": "([0-9.]+)"', read(os.path.join(PLUGIN, '.claude-plugin', 'plugin.json'))).group(1)
-check(version == '0.4.0' and read(os.path.join(ROOT, 'CHANGELOG.md')).split('\n## ')[1].startswith(version),
-      'version 0.4.0, the newest changelog entry', version)
+check(version == '0.4.1' and read(os.path.join(ROOT, 'CHANGELOG.md')).split('\n## ')[1].startswith(version),
+      'version 0.4.1, the newest changelog entry', version)
 
 # nothing private: this is the open version of a private flow
 private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+- The examples, the config reference and the README name no other plugin's skills: each one is a placeholder
+  (`"<plugin>:<interview-skill>"`) for a skill your session lists, and `/setup steps` proposes the real ones.
+  `examples/with-superpowers.yml` is now `examples/with-other-plugins.yml`.
+- The config reference quotes its agent names (`agent: "pereroncito:researcher"`), so a config copied from it
+  parses in strict YAML.
+
 ## 0.4.0
 - **Tiers.** `flow.tier` (`economy`, `balanced`, `maximum`; default `balanced`) decides which reviews run. Each plan
   now ends with a `Risk:` line, and a high risk gets a security pass after the review on `balanced`, plus an
