@@ -73,7 +73,8 @@ monorepo, a Django app). It reads; it changes nothing but the flow's config, and
 3. **Looks at your other plugins.** For each step, what fits from the skills your session has, and for what's
    missing, the exact install commands (Superpowers, Matt Pocock's skills, a language server for your stack).
    It offers to allow the check commands in `.claude/settings.json`, so they don't prompt every run.
-4. **Models and gates.** One question each: models per step, a gate per increment or per feature, who commits.
+4. **Models, tier and gates.** One question each: models per step, the tier (which reviews run), which increments
+   stop for you, who commits.
 5. **Writes and verifies** `.claude/flow/config.yml`: every agent and skill exists, every path exists, every check
    is green. `/pereroncito:setup check` runs that verification again later.
 
@@ -113,9 +114,11 @@ builders:                                      # the build step, one per part of
     skills: ["my-react-standards"]
     checks: ["npm --prefix apps/web test", "npm --prefix apps/web run build"]
     final_checks: ["npm --prefix apps/web run e2e"]   # slow: once per increment, before the gate
+    visual: true                                      # seen, not read: it stops under gate: risky
 
 flow:
-  gate: increment                    # or `feature`: one gate at the end
+  tier: balanced                     # or `economy` / `maximum`: which reviews run
+  gate: every                        # or `risky` / `end`: which increments stop for you
   tracking: none                     # or `commits`: builders commit locally
   review_rounds: 3                   # blocking rounds before it asks you
 ```

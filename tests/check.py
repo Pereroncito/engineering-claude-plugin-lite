@@ -83,6 +83,12 @@ check('final_checks' in read(os.path.join(PLUGIN, 'agents', 'builder.md')) or 'f
 plugins = read(os.path.join(PLUGIN, 'skills', 'setup', 'references', 'plugins.md'))
 check('superpowers@claude-plugins-official' in plugins and 'mattpocock-skills@mattpocock' in plugins, 'setup knows how to install the plugins it suggests')
 
+# tiers and gates: which reviews run, and which increments stop for the user
+check(re.search(r'^\s*tier: balanced\s+#.*economy.*maximum', ref, re.M) and re.search(r'^\s*gate: every\s+#.*risky.*end', ref, re.M)
+      and re.search(r'increment = every.*feature = end', ref), 'the config reference has flow.tier and flow.gate (every | risky | end; increment and feature still read)')
+check(re.search(r'#\s*visual: true', ref) and re.search(r'#\s*mutation:', ref), 'a builder can set visual and a mutation command')
+check('`flow.tier`' in setup and '`every`' in setup and '`risky`' in setup, 'setup asks the tier and the gates')
+
 # statuses: the template's list is the execute table's
 tpl = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'spec-template.md'))
 statuses = re.search(r'status: planning\s+# (.*)', tpl).group(1).split(' | ')

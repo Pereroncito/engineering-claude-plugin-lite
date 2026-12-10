@@ -54,10 +54,15 @@ builders:
     # agent: pereroncito:builder
     # model: sonnet
     # effort: high
+    # visual: true                   # its increments are seen rather than read (a UI): they stop under gates risky
+    # mutation: "npx stryker run --mutate {files}"   # maximum, high risk: run at the evidence step on the
+                                     # increment's changed source files; survivors are a note at the gate
 
 flow:
   dir: .claude/flow                  # features, specs, evidence, research, lessons
-  gate: increment                    # increment: you approve each one | feature: one gate at the end
+  tier: balanced                     # economy | balanced | maximum: which reviews run (the feature skill's table)
+  gate: every                        # every | risky | end: which increments stop for you; the default each new
+                                     # feature starts with (the old values still work: increment = every, feature = end)
   tracking: none                     # none: you commit | commits: builders commit locally on the feature branch
   review_rounds: 3                   # blocking review rounds before the flow asks you what to do
   lessons_per_reader: 15             # /retro keeps each step's lessons under this
