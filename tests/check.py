@@ -138,6 +138,19 @@ check('## Security mode' in reviewer and '## Architecture mode' in reviewer and 
 check('`passes:`' in reviewer and 'Passes due' in reviewer and 'Risk should be high' in reviewer and 'Security pass <k>' in reviewer,
       'the reviewer records its pass, sets evidence only after the last pass due, and raises the risk as a finding')
 
+# the loop: the next review due, the gate decision per feature, the regression run on maximum
+skill = read(os.path.join(PLUGIN, 'skills', 'feature', 'SKILL.md'))
+check('**Required reviews.**' in table and 'Security mode' in table and 'Architecture mode' in table and '`passes`' in table
+      and 'Risk should be high' in table, 'execute.md: the reviewing row applies a raised risk and launches the next review due')
+check('+1 on `maximum`' in table and 'empty `passes`' in table, 'execute.md: maximum allows one more round; a fix or a change round empties the passes')
+check('`auto:' in table and '`risky`' in table and '`end`' in table and 'visual: true' in table and 'light round always stops' in table,
+      'execute.md: the gate decision per gates, logged as auto, light rounds always stop')
+check('**Regression run**' in table and "first increment's `base`" in table and 'never in parallel' in table,
+      "execute.md: maximum's regression run before the close; economy never builds in parallel")
+check('Approve <feature>?' in table, 'the close asks for approval when an increment passed without a gate')
+check('`gates`' in skill and 'Passes due' in skill and '`economy`' in skill,
+      "the feature skill: gates skip only where the feature's gates say, the prompt names the passes due, economy runs one agent at a time")
+
 # nothing private: this is the open version of a private flow
 private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)
 for p in list(md_files()) + [os.path.join(r, f) for r, _, fs in os.walk(ROOT) if '.git' not in r for f in fs if f.endswith(('.json', '.yml', '.py'))]:

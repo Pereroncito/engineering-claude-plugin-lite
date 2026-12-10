@@ -68,13 +68,19 @@ or a file format), make it as Build mode would, say so in the Report, and set `s
 
 ## Evidence mode (after the review passed)
 This is the run of the checks on the final files, after the last review round: the reviewer doesn't run them.
-1. Run every `check`, every `final_check` (the slow ones, run only here), and the increment's tests. One fails because of the product's code: fix it, add it to the
-   Report as found at the evidence step, set `status: reviewing` and return: the reviewer sees the fix first.
+1. Run every `check`, every `final_check` (the slow ones, run only here), and the increment's tests. One fails
+   because of the product's code: fix it, add it to the Report as found at the evidence step, empty `passes:`, set
+   `status: reviewing` and return: the reviews see the fix first.
 2. Write `I<n>/evidence.md` next to the spec: each check (command, exit code, the line that counts), then each
    acceptance statement and the Review round's `Evidence must show` cases, with how it is shown: a test (its name),
    a command and its output, or steps a person can follow (URL, clicks, what they see). A screenshot or recording
    when the project can make one. Last, **Not verified:** what you couldn't show, and why.
 3. Set `status: gate` and return: the checks' totals and the path of `evidence.md`.
+
+## Regression mode (`maximum`, at the close)
+Change nothing. Run each of your builder's `checks` and `final_checks` on the final files, and write under a
+`## <builder>` heading in the file your prompt names: each command, its exit code and the line that counts. Return
+the failures, each with the file it points at.
 
 ## Always
 - **Hand back, don't ship.** Don't push, deploy, post, or send anything. Commit only when the prompt says the flow's

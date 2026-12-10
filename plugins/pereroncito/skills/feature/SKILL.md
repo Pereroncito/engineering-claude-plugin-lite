@@ -21,8 +21,9 @@ Read `.claude/flow/config.yml` once, when the session starts or resumes a featur
 the step's name is used everywhere: `brainstorm`, `interview` and `retro` run here, in the main session, with the
 step's `skills`; `research`, `plan`, `build`, `review` and `investigate` are sub-agents, each with its `agent`,
 `skills`, `model` and `effort`. `builders` are the build step per part of the codebase, `defaults` the model and
-effort of every sub-agent step that sets none, `flow` the folders, gates and caps. When there is no config, use the
-defaults in [../setup/references/config.yml](../setup/references/config.yml) and suggest `/setup` once.
+effort of every sub-agent step that sets none, `flow` the folders, the tier, the gates and the caps. When there is no
+config, use the defaults in [../setup/references/config.yml](../setup/references/config.yml) and suggest `/setup`
+once.
 
 **Calling a step's sub-agent.** Agent tool, `subagent_type` = the step's `agent` (for `build`: the builder's, else
 the step's). When the session has no such agent type and its name starts with `pereroncito:` (the files were
@@ -35,6 +36,7 @@ session's. The prompt is a file path plus a few lines, never the conversation:
 Skills to use: <the step's skills, plus the builder's for plan, build and review; or "none">.
 Rules to follow: <the builder's rules files, or "the project's CLAUDE.md">.
 Builder: <name>, paths <paths>, checks <checks>, final checks <final_checks>, tracking <flow.tracking>.   (plan, build, review)
+Passes due: <the required reviews, in order, e.g. review, security>.   (review)
 Lessons: read the `## <step>` section of <flow.dir>/lessons.md (lines tagged [<builder>] or untagged).
 Return at most 15 lines; the first line is DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT or BLOCKED.
 ```
@@ -49,7 +51,7 @@ files and the flow continues. Say so in the prompt of every agent you give a ski
   Acceptance, the rules and the code.
 - Sub-agents can't ask the user. They return a question with a recommendation; you ask, write the answer into the
   file, and launch again.
-- Independent briefs go out in one message, so they run in parallel.
+- Independent briefs go out in one message, so they run in parallel; on `flow.tier` `economy`, one at a time.
 
 ## Files
 In `flow.dir` (default `.claude/flow`):
@@ -79,8 +81,9 @@ Read the file for the phase you are in, once, when you reach it:
 
 ## Rules
 - Gates are the user's. An approval counts only in the user's own words or a clicked option; an approval with a
-  requested change is a change request. "Do the whole feature" sets the goal, not permission to skip gates (unless
-  `flow.gate` is `feature`: then one gate at the end).
+  requested change is a change request. "Do the whole feature" sets the goal, not permission to skip gates. A gate
+  is skipped only where the feature's `gates` (chosen at Start) say so, and the close then shows what passed on its
+  own and asks for the feature's approval.
 - Messages stand alone: lead with the gate, the evidence and the one question.
 - Never present a check as passed that didn't run. Never weaken a test or a rule to get green without saying so.
 - Keep the conversation out of the files and the files current: if the session ends now, the next one continues.
