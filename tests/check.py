@@ -116,6 +116,17 @@ check('3. **Red check.**' in builder and 'read-tree -u --reset <base>' in builde
 check('no `Red check:` for the round' in reviewer and 'passed at the base' in reviewer and '`Red check:`' in tpl,
       'the reviewer blocks a missing or failed red check, and the spec template asks for it')
 
+# tiers and gates: the risk mark, the gates question, economy one at a time
+planfile = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'plan.md'))
+feat_tpl = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'feature-template.md'))
+check('`Risk: high - <reasons>` or `Risk: low`' in planner and 'Risk: high - <reasons> | Risk: low' in tpl,
+      'the planner ends the plan with the Risk line, as the template shows')
+check(re.search(r'^risk:', tpl, re.M) and re.search(r'^risk_why:', tpl, re.M) and re.search(r'^passes:', tpl, re.M),
+      'the spec template has risk, risk_why and passes')
+check(re.search(r'^gates:', feat_tpl, re.M), 'the feature file carries its gates')
+check('`economy`' in planfile and 'one at a time' in planfile and 'I3 is risky' in planfile and '`gates`' in planfile
+      and 'light round always stops' in planfile, 'plan.md: economy runs research and plans one at a time, P2 shows the risk, Start asks the gates')
+
 # nothing private: this is the open version of a private flow
 private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)
 for p in list(md_files()) + [os.path.join(r, f) for r, _, fs in os.walk(ROOT) if '.git' not in r for f in fs if f.endswith(('.json', '.yml', '.py'))]:

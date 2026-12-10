@@ -3,6 +3,7 @@ slug: <slug>
 status: understanding   # understanding | planning | executing | done
 created: <YYYY-MM-DD>
 ticket:
+gates:                  # every | risky | end: which increments stop for you, chosen at Start (default: flow.gate)
 ---
 
 # Request

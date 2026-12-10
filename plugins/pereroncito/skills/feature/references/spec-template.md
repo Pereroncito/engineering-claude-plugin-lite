@@ -9,6 +9,9 @@ round: 1
 review_rounds: 0
 base:                   # the snapshot taken when the build starts
 blocked:                # the question, when status is blocked
+risk:                   # high when you or the review raise it; wins over the plan's Risk line
+risk_why:               # who raised it and why
+passes:                 # this round's reviews that passed: review, security, architecture
 ---
 
 # Goal
@@ -39,6 +42,8 @@ In: <what this increment changes>. Out: <what it leaves for later increments or 
 an expired session, a limit), each with the behaviour expected. Each one has a test under Tests.>
 ## Size
 S | M | L, and why.
+## Risk
+Risk: high - <reasons> | Risk: low
 
 # Changes
 (Rounds after a gate's change request, newest last: `round <n> (base <snapshot>): <the request in the user's words>`.)
