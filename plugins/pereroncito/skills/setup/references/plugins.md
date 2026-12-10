@@ -33,15 +33,17 @@ Not for a step either: a skill whose front matter says `disable-model-invocation
 `grill-with-docs` are such skills; `grilling` is the one a step can use.
 
 ## Installing them
+Suggest only what the official plugin directory offers, with its install command, and never a marketplace the
+user would have to add. A skill named above that the directory doesn't offer stays an example of what to look
+for: name it, and leave finding it to the user.
 - **Superpowers:** `/plugin install superpowers@claude-plugins-official`. Skills are named `superpowers:<skill>`.
-- **Matt Pocock's skills:** `/plugin marketplace add mattpocock/skills`, then
-  `/plugin install mattpocock-skills@mattpocock`. Skills are named `mattpocock-skills:<skill>`.
+- **Anything else:** `/plugin`, then Discover, and search for what the step needs (`tdd`, `debugging`, `interview`).
+  The plugin's description says how its skills are named (`<plugin>:<skill>`).
 - **Code intelligence for your language** (go to definition, find references, diagnostics): `/plugin`, then
   Discover, and search for the language (`java`, `python`, `kotlin`, ...). A language server plugin needs the
   language server itself installed on the machine; its description says which.
-- **No marketplace access** (a managed laptop): copy a plugin's `skills/<name>/` folders into the project's
-  `.claude/skills/`. Their names then have no prefix (`grilling`, not `mattpocock-skills:grilling`). Check the
-  plugin's license allows it (both above are MIT).
+- **Skills the user already has** in `.claude/skills/` (their own, or copied by them from a plugin) work the same,
+  and their names have no prefix (`grilling`, not `mattpocock-skills:grilling`).
 
 A plugin installed now is there in the next session.
 

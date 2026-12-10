@@ -81,7 +81,14 @@ check('final_checks' in setup and '`check`' in setup and 'Never install anything
 check('final_checks' in read(os.path.join(PLUGIN, 'agents', 'builder.md')) or 'final_check' in read(os.path.join(PLUGIN, 'agents', 'builder.md')),
       'the builder runs the final checks at the evidence step')
 plugins = read(os.path.join(PLUGIN, 'skills', 'setup', 'references', 'plugins.md'))
-check('superpowers@claude-plugins-official' in plugins and 'mattpocock-skills@mattpocock' in plugins, 'setup knows how to install the plugins it suggests')
+check('superpowers@claude-plugins-official' in plugins and 'Discover' in plugins, 'setup knows how to install the plugins it suggests')
+# the directory's policy: nothing here sends the user to a plugin source outside the directory
+for p in md_files():
+    t = read(p)
+    check('marketplace add' not in t.replace('marketplace add Pereroncito/engineering-claude-plugin-lite', ''),
+          f'{os.path.relpath(p, ROOT)} adds no other marketplace')
+for ex in sorted(os.listdir(os.path.join(ROOT, 'examples'))):
+    check('marketplace add' not in read(os.path.join(ROOT, 'examples', ex)), f'example {ex} adds no other marketplace')
 
 # statuses: the template's list is the execute table's
 tpl = read(os.path.join(PLUGIN, 'skills', 'feature', 'references', 'spec-template.md'))

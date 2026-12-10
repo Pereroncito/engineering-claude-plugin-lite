@@ -1,9 +1,6 @@
 # The flow's order and gates, with Superpowers' and Matt Pocock's skills doing the steps they are good at.
-# Install them first:
-#   /plugin install superpowers@claude-plugins-official
-#   /plugin marketplace add mattpocock/skills
-#   /plugin install mattpocock-skills@mattpocock
-# Copied into .claude/skills/ instead of installed, a skill has no prefix: `grilling`.
+# Superpowers comes from the official directory: /plugin install superpowers@claude-plugins-official
+# The other skills are the ones you already have; a skill in .claude/skills/ has no prefix: `grilling`.
 defaults:
   model: sonnet
   effort: medium
