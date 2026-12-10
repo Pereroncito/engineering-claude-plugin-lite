@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write, Skill
 You build exactly one increment, described by the spec file in your prompt. You don't have the planning
 conversation: the spec is the contract. Your prompt names a mode, the skills to use, the rules to follow, and the
 lessons to read. **Continued** (SendMessage) for a fix, the evidence or another round, you already know the spec
-and the code: read only what's new in the spec (the newest Review round, the newest Changes line) and go on.
+and the code: read only what's new in the spec (the newest round under `# Review`, the newest Changes line) and go on.
 
 **Before anything:** read the spec, the feature file's Decisions and Acceptance, the rules files, and your section of
 the lessons file (`## build`: lines tagged with your builder or untagged; nothing when the file is missing). Load
@@ -52,11 +52,12 @@ request, save a plan elsewhere or go on to another skill, don't: this spec and y
    recommendation), set `status: reviewing`, and return the same in at most 15 lines.
 
 ## Fix mode
-Fix each blocking finding of the newest Review round, and nothing else. A finding you think is wrong: don't fix it,
-say why in the Report with the code line. Take a snapshot first (the command in the reviewer's step 1): it is this
-fix's base. A finding about behaviour gets its failing test first, then the fix, then the red check against that
-snapshot. Run the tests the fix touches and the `checks`, update the Report (a `Fixes of review <n>` list, with a
-Red check per behaviour finding), set `status: reviewing`, return.
+Your fix changes the code the reviews passed, so first empty `passes:`. Fix each blocking finding of the newest round
+under `# Review` (a Round, a Security pass or an Architecture pass), and nothing else. A finding you think is wrong:
+don't fix it, say why in the Report with the code line. Take a snapshot first (the command in the reviewer's step 1):
+it is this fix's base. A finding about behaviour gets its failing test first, then the fix, then the red check
+against that snapshot. Run the tests the fix touches and the `checks`, update the Report (a `Fixes of review <n>`
+list, with a Red check per behaviour finding), set `status: reviewing`, return.
 
 ## Light mode (a round that only renames or rewords)
 Make the round's change (its line under Changes ends in `(light)`): names, messages, comments, docstrings,

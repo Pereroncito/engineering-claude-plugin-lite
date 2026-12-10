@@ -151,6 +151,16 @@ check('Approve <feature>?' in table, 'the close asks for approval when an increm
 check('`gates`' in skill and 'Passes due' in skill and '`economy`' in skill,
       "the feature skill: gates skip only where the feature's gates say, the prompt names the passes due, economy runs one agent at a time")
 
+# final review: a pass is cleared only by a code change, the reviewer decides by membership, a change round always stops
+fix_mode = builder.split('## Fix mode')[1].split('## ')[0]
+check('empty `passes:`' in fix_mode and 'empty `passes:`' not in reviewer and 'every name in `Passes due` is in `passes:`' in reviewer
+      and 'None due' in table, 'only a code change clears the passes; the reviewer sets evidence when every pass due is in passes')
+check('`round:` above 1' in table, 'a change round, asked at a gate, at the close or by the regression run, always stops')
+check('Security pass or an Architecture pass' in fix_mode and 'Security pass or an Architecture pass' in table,
+      'Fix mode fixes the newest round of whichever review blocked')
+check('`# Review`, its `passes:`' in reviewer, "the reviewer's own limits name the passes it writes")
+check('from now on' in table, 'the user can change the feature\'s gates at any gate')
+
 # mutation on maximum, the retro's counts, the release
 check('`mutation`' in builder and '`maximum`' in builder and 'not a block' in builder and 'git status' in builder,
       "the builder runs its mutation command at the evidence step on maximum and high risk, and leaves the files as they were")

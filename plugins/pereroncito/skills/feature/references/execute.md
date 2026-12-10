@@ -12,8 +12,8 @@ what the table says, until it reaches `gate`. A resume is the same: the status s
 | `planning` | `plan` | Plan it (plan.md step 4.3). It has no Technical plan yet; nothing else plans. |
 | `planned` | you, then `build` | Take a **snapshot** (below), write it as `base:` and set `status: building`. Launch the spec's builder: "Build mode: `<spec>`. ..." |
 | `building` | `build` | A resume: launch the builder again with "Continue the build of `<spec>`: read its Report first." |
-| `reviewing` | `review` | Launch the first required review (below) not yet in the spec's `passes`: "Review mode: `<spec>`.", "Security mode: `<spec>`." or "Architecture mode: `<spec>`.", with `Passes due:` the required list. Nothing from this conversation or from the builder's summary goes into it. |
-| `fixing` | `build` | **Continue the round's builder** (SendMessage) when it ran in this session, else a fresh one (after a resume): "Fix mode: `<spec>`: fix the blocking findings of the newest Review round." It knows the code, so it doesn't read it all again. |
+| `reviewing` | `review` | Launch the first required review (below) not yet in the spec's `passes`: "Review mode: `<spec>`.", "Security mode: `<spec>`." or "Architecture mode: `<spec>`.", with `Passes due:` the required list. None due (every required review is in `passes`, after notes were accepted or the tier changed): set `evidence`. Nothing from this conversation or from the builder's summary goes into it. |
+| `fixing` | `build` | **Continue the round's builder** (SendMessage) when it ran in this session, else a fresh one (after a resume): "Fix mode: `<spec>`: fix the blocking findings of the newest round under `# Review`" (a Round, a Security pass or an Architecture pass). It knows the code, so it doesn't read it all again. |
 | `evidence` | `build` | First the required reviews again: one not in `passes` (the risk was just raised) sets `reviewing`. Then the round's builder, the same way: "Evidence mode: `<spec>`.", with a `Mutation: <the builder's mutation command>` line on `maximum` for a high risk when the builder has one. Then read `I<n>/evidence.md` yourself: a check that failed, or an acceptance statement without a line, goes back to the builder. |
 | `gate` | the user, or no one | Whether it stops, then the gate, below. |
 | `blocked` | the user | Ask the question in the spec's `blocked:` line, write the answer into the spec, set the status it names. |
@@ -33,7 +33,8 @@ add that review's name to `passes`, and go on with the next review due, or `evid
 increment**. Two hand-offs in a row that return `NEEDS_CONTEXT` for the same question: ask the user.
 
 **A pass is for the code it read.** A fix, a change round, or a fix at the evidence step changes the code the passes
-were given for, so each of them starts with an empty `passes`, and every required review sees the change.
+were given for, so each of them starts with an empty `passes`, and every required review sees the change. A
+blocking review clears nothing: the passes go when the builder changes the code.
 
 **Tests run twice, not every round.** The builder runs the increment's tests and the builder's `checks` while
 building and fixing. The reviewer runs none: it reads the code and the Report's results. All the `checks`, and the
@@ -59,6 +60,11 @@ the time instead, and the reviewer lists the files modified since.
 - `risky`: it stops unless the risk is `low` and the builder doesn't have `visual: true` (unknown risk stops).
 - `end`: it doesn't stop.
 - A light round always stops, whatever `gates` says: the user asked for the change, and no review read it.
+- So does any round after the first (`round:` above 1): a change asked for at a gate, at the close, or by the
+  regression run is shown on its own.
+
+At any gate the user can change the feature's gates ("from now on, risky only"): rewrite `gates:` in the feature
+file and add the change to its Decisions. It counts from the next increment.
 
 When it doesn't stop, do what **approve** does below (without the offer to commit), and write the Gate log row with
 the verdict `auto: risk <low|high|unknown>, gates <gates>` and the review rounds in Notes. Then the next increment.

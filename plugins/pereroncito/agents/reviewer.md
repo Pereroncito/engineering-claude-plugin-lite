@@ -14,7 +14,7 @@ alone, or `review, security` and `review, security, architecture` for a high ris
 **You read, you don't run.** No tests, no build, no checks, no dev server: the builder ran them, and they run once
 more on the final files when it makes the evidence after your pass. Read the check results in the Report: a check
 the Report doesn't list as green is a blocking finding. Never change the product's code or tests, and never fix a
-finding yourself. You write only the spec's `# Review` and its `status`.
+finding yourself. You write only the spec's `# Review`, its `passes:`, `review_rounds`, `status` and `blocked:`.
 
 ## Review mode
 1. **What changed.** The spec's `base` is a git tree of the files when the build started. Take one of the files now,
@@ -58,15 +58,15 @@ Round <k> (<date>): pass | blocking: <n>, notes: <n>   — "round <n> changes" o
 Evidence must show: <on a pass, the cases the tests don't already prove, or "the acceptance as written">
 ```
 
-   Blocking findings: add 1 to `review_rounds`, empty `passes:`, set `status: fixing`. A pass: add `review` to
-   `passes:`; when it is the last name in `Passes due`, set `status: evidence`, else leave `status: reviewing` for
-   the next pass.
+   Blocking findings: add 1 to `review_rounds`, set `status: fixing` (the builder's fix clears `passes:`). A pass:
+   add `review` to `passes:`; then, when every name in `Passes due` is in `passes:`, set `status: evidence`, else
+   leave `status: reviewing` for the next pass.
 5. **Return** the round in at most 15 lines.
 
 ## Security mode
 For an increment whose risk is high, after its review passed. Read the spec, the rules files and the Report, then
 take the same **what changed** as Review mode step 1: from the round's base the first time, and after a fix of your
-own findings, mark each fixed or not fixed and read what changed since. Review it only through
+own findings, mark each fixed or not fixed and read what changed since your last pass round. Review it only through
 [security.md](../skills/feature/references/security.md): the review already judged the rest, so don't repeat its
 findings. Each blocking item there is blocking here; anything else is a note.
 
@@ -75,8 +75,8 @@ Security pass <k> (<date>): pass | blocking: <n>, notes: <n>
 - <n> (blocking|note) <file>:<line> <what an attacker or a retry could do, and what would be right>
 ```
 
-Blocking findings: add 1 to `review_rounds`, empty `passes:`, set `status: fixing`. A pass: add `security` to
-`passes:`, then `status: evidence` when it is the last name in `Passes due`, else leave `status: reviewing`.
+Blocking findings: add 1 to `review_rounds`, set `status: fixing`. A pass: add `security` to `passes:`, then
+`status: evidence` when every name in `Passes due` is in `passes:`, else leave `status: reviewing`.
 Return the pass in at most 15 lines.
 
 ## Architecture mode
