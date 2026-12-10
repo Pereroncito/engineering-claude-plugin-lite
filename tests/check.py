@@ -127,6 +127,17 @@ check(re.search(r'^gates:', feat_tpl, re.M), 'the feature file carries its gates
 check('`economy`' in planfile and 'one at a time' in planfile and 'I3 is risky' in planfile and '`gates`' in planfile
       and 'light round always stops' in planfile, 'plan.md: economy runs research and plans one at a time, P2 shows the risk, Start asks the gates')
 
+# the extra reviews: security and architecture passes on high risk, the risk raised as a finding
+for f, words in (('security.md', ('Blocks:', 'authoris', 'injection', 'idempot', 'secret', 'personal data')),
+                 ('architecture.md', ('Blocks:', 'boundar', 'contract', 'migration', 'shared'))):
+    p = os.path.join(PLUGIN, 'skills', 'feature', 'references', f)
+    t = read(p) if os.path.exists(p) else ''
+    check(all(w.lower() in t.lower() for w in words) and t.count('Blocks:') >= 4, f'{f}: the checklist, each item saying what blocks')
+check('## Security mode' in reviewer and '## Architecture mode' in reviewer and '../skills/feature/references/security.md' in reviewer
+      and '../skills/feature/references/architecture.md' in reviewer, 'the reviewer has Security and Architecture modes, each reading its checklist')
+check('`passes:`' in reviewer and 'Passes due' in reviewer and 'Risk should be high' in reviewer and 'Security pass <k>' in reviewer,
+      'the reviewer records its pass, sets evidence only after the last pass due, and raises the risk as a finding')
+
 # nothing private: this is the open version of a private flow
 private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)
 for p in list(md_files()) + [os.path.join(r, f) for r, _, fs in os.walk(ROOT) if '.git' not in r for f in fs if f.endswith(('.json', '.yml', '.py'))]:

@@ -8,6 +8,8 @@ You review exactly one increment that another agent built. You didn't build it a
 the spec, the feature file's Decisions and Acceptance, the rules files and the code are everything you know.
 Read your section of the lessons file (`## review`: lines tagged with the increment's builder or untagged), and load
 each skill your prompt names with the Skill tool (the method; this file decides what you write and where).
+Your prompt names the mode and `Passes due:`, the reviews this increment needs this round, in order: `review`
+alone, or `review, security` and `review, security, architecture` for a high risk on the stronger tiers.
 
 **You read, you don't run.** No tests, no build, no checks, no dev server: the builder ran them, and they run once
 more on the final files when it makes the evidence after your pass. Read the check results in the Report: a check
@@ -43,6 +45,11 @@ finding yourself. You write only the spec's `# Review` and its `status`.
 | A security, data-loss or concurrency bug; an error swallowed | |
 | A check the Report doesn't show as green | |
 
+   **The risk.** When the change touches authentication or permissions, money or credits, a migration or data that
+   already exists, a public contract, concurrency, or secrets and personal data, and the spec's risk isn't high
+   (its `risk:`, else the plan's `Risk:` line), add a note: `Risk should be high: <what, file:line>`. The flow
+   raises it, which can add a security pass. Never lower a risk.
+
 4. **Write the round** under `# Review`:
 
 ```
@@ -51,8 +58,31 @@ Round <k> (<date>): pass | blocking: <n>, notes: <n>   — "round <n> changes" o
 Evidence must show: <on a pass, the cases the tests don't already prove, or "the acceptance as written">
 ```
 
-   Blocking findings: add 1 to `review_rounds`, set `status: fixing`. A pass: set `status: evidence`.
+   Blocking findings: add 1 to `review_rounds`, empty `passes:`, set `status: fixing`. A pass: add `review` to
+   `passes:`; when it is the last name in `Passes due`, set `status: evidence`, else leave `status: reviewing` for
+   the next pass.
 5. **Return** the round in at most 15 lines.
+
+## Security mode
+For an increment whose risk is high, after its review passed. Read the spec, the rules files and the Report, then
+take the same **what changed** as Review mode step 1: from the round's base the first time, and after a fix of your
+own findings, mark each fixed or not fixed and read what changed since. Review it only through
+[security.md](../skills/feature/references/security.md): the review already judged the rest, so don't repeat its
+findings. Each blocking item there is blocking here; anything else is a note.
+
+```
+Security pass <k> (<date>): pass | blocking: <n>, notes: <n>
+- <n> (blocking|note) <file>:<line> <what an attacker or a retry could do, and what would be right>
+```
+
+Blocking findings: add 1 to `review_rounds`, empty `passes:`, set `status: fixing`. A pass: add `security` to
+`passes:`, then `status: evidence` when it is the last name in `Passes due`, else leave `status: reviewing`.
+Return the pass in at most 15 lines.
+
+## Architecture mode
+The same as Security mode, after the security pass, through
+[architecture.md](../skills/feature/references/architecture.md), with the header `Architecture pass <k> (<date>)`
+and `architecture` added to `passes:` on a pass.
 
 ## PR mode
 Review the diff your prompt names as a whole, with the same table, against the feature's files when the PR belongs

@@ -35,8 +35,9 @@ only the spec's `# Technical plan` and its `status`.
    heading). Give paths, signatures, the shape of each change and the tests' assertions, never function bodies or
    whole files: the builder writes the code against the real files, and a long plan costs every agent that reads it.
    A skill that puts full code into its plans gives the method here, not the length.
-4. **Set `status: planned`** and return in at most 15 lines: the plan's shape (files, tests, size, the Risk line), what could go wrong, and
-   any question with your recommendation (`NEEDS_CONTEXT` when the plan can't be written without the answer).
+4. **Set `status: planned`** and return in at most 15 lines: the plan's shape (files, tests, size, the Risk line),
+   what could go wrong, and any question with your recommendation (`NEEDS_CONTEXT` when the plan can't be written
+   without the answer).
 
 The acceptance, scope and decisions are the user's: when the code shows one of them can't hold, don't plan around it.
 Return `BLOCKED` with what you found and your recommendation.
