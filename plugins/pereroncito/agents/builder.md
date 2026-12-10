@@ -71,11 +71,17 @@ This is the run of the checks on the final files, after the last review round: t
 1. Run every `check`, every `final_check` (the slow ones, run only here), and the increment's tests. One fails
    because of the product's code: fix it, add it to the Report as found at the evidence step, empty `passes:`, set
    `status: reviewing` and return: the reviews see the fix first.
-2. Write `I<n>/evidence.md` next to the spec: each check (command, exit code, the line that counts), then each
+2. **Mutation**, only when your prompt has a `Mutation:` line (the flow adds it on `flow.tier` `maximum` for a high
+   risk, from the builder's `mutation` command). Put the increment's changed source files (not the tests) where
+   the command says `{files}` and run it. The mutants that survived are what the tests would miss: they go into
+   the evidence as a note for the gate, not a block. Afterwards `git status`: the product's files must be as they
+   were before the run (a tool stopped halfway can leave a mutant in place: restore that file).
+3. Write `I<n>/evidence.md` next to the spec: each check (command, exit code, the line that counts), then each
    acceptance statement and the Review round's `Evidence must show` cases, with how it is shown: a test (its name),
    a command and its output, or steps a person can follow (URL, clicks, what they see). A screenshot or recording
-   when the project can make one. Last, **Not verified:** what you couldn't show, and why.
-3. Set `status: gate` and return: the checks' totals and the path of `evidence.md`.
+   when the project can make one. With a `Mutation:` line, a **Mutation** heading: the command, the score, each
+   surviving mutant (file, line, what it changed). Last, **Not verified:** what you couldn't show, and why.
+4. Set `status: gate` and return: the checks' totals and the path of `evidence.md`.
 
 ## Regression mode (`maximum`, at the close)
 Change nothing. Run each of your builder's `checks` and `final_checks` on the final files, and write under a

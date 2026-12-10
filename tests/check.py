@@ -151,6 +151,16 @@ check('Approve <feature>?' in table, 'the close asks for approval when an increm
 check('`gates`' in skill and 'Passes due' in skill and '`economy`' in skill,
       "the feature skill: gates skip only where the feature's gates say, the prompt names the passes due, economy runs one agent at a time")
 
+# mutation on maximum, the retro's counts, the release
+check('`mutation`' in builder and '`maximum`' in builder and 'not a block' in builder and 'git status' in builder,
+      "the builder runs its mutation command at the evidence step on maximum and high risk, and leaves the files as they were")
+check('`auto:`' in retro and 'passes' in retro.lower() and 'Security pass' in retro, 'the retro counts gates asked against auto-passed, and the extra passes')
+readme = read(os.path.join(ROOT, 'README.md'))
+check('## Tiers and gates' in readme and '`economy`' in readme and '`risky`' in readme, 'the README explains the tiers and the gates')
+version = re.search(r'"version": "([0-9.]+)"', read(os.path.join(PLUGIN, '.claude-plugin', 'plugin.json'))).group(1)
+check(version == '0.4.0' and read(os.path.join(ROOT, 'CHANGELOG.md')).split('\n## ')[1].startswith(version),
+      'version 0.4.0, the newest changelog entry', version)
+
 # nothing private: this is the open version of a private flow
 private = re.compile(r'kely|kweb|kgame|kunity|kart\b|carriercheck', re.I)
 for p in list(md_files()) + [os.path.join(r, f) for r, _, fs in os.walk(ROOT) if '.git' not in r for f in fs if f.endswith(('.json', '.yml', '.py'))]:

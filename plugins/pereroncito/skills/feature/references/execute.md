@@ -14,7 +14,7 @@ what the table says, until it reaches `gate`. A resume is the same: the status s
 | `building` | `build` | A resume: launch the builder again with "Continue the build of `<spec>`: read its Report first." |
 | `reviewing` | `review` | Launch the first required review (below) not yet in the spec's `passes`: "Review mode: `<spec>`.", "Security mode: `<spec>`." or "Architecture mode: `<spec>`.", with `Passes due:` the required list. Nothing from this conversation or from the builder's summary goes into it. |
 | `fixing` | `build` | **Continue the round's builder** (SendMessage) when it ran in this session, else a fresh one (after a resume): "Fix mode: `<spec>`: fix the blocking findings of the newest Review round." It knows the code, so it doesn't read it all again. |
-| `evidence` | `build` | First the required reviews again: one not in `passes` (the risk was just raised) sets `reviewing`. Then the round's builder, the same way: "Evidence mode: `<spec>`." Then read `I<n>/evidence.md` yourself: a check that failed, or an acceptance statement without a line, goes back to the builder. |
+| `evidence` | `build` | First the required reviews again: one not in `passes` (the risk was just raised) sets `reviewing`. Then the round's builder, the same way: "Evidence mode: `<spec>`.", with a `Mutation: <the builder's mutation command>` line on `maximum` for a high risk when the builder has one. Then read `I<n>/evidence.md` yourself: a check that failed, or an acceptance statement without a line, goes back to the builder. |
 | `gate` | the user, or no one | Whether it stops, then the gate, below. |
 | `blocked` | the user | Ask the question in the spec's `blocked:` line, write the answer into the spec, set the status it names. |
 | `parked`, `done` | — | the next increment |
@@ -60,9 +60,10 @@ the time instead, and the reviewer lists the files modified since.
 - `end`: it doesn't stop.
 - A light round always stops, whatever `gates` says: the user asked for the change, and no review read it.
 
-When it doesn't stop, do what **approve** does below (without the offer to commit), and write the Gate log row with the verdict
-`auto: risk <low|high|unknown>, gates <gates>` and the review rounds in Notes. Then the next increment. Every
-increment that passed this way is shown at the close, and the feature isn't done until the user approves it there.
+When it doesn't stop, do what **approve** does below (without the offer to commit), and write the Gate log row with
+the verdict `auto: risk <low|high|unknown>, gates <gates>` and the review rounds in Notes. Then the next increment.
+Every increment that passed this way is shown at the close, and the feature isn't done until the user approves it
+there.
 
 When it stops, show, in one message that stands alone: the increment and its acceptance, the evidence (`evidence.md`:
 the checks and how each acceptance statement is shown), the review's result (rounds, notes left, or "a light round:
