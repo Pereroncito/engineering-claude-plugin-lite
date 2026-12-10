@@ -55,7 +55,7 @@ builders:
     # model: sonnet
     # effort: high
     # visual: true                   # its increments are seen rather than read (a UI): they stop under gates risky
-    # mutation: "npx stryker run --mutate {files}"   # maximum, high risk: run at the evidence step on the
+    # mutation: "<your mutation tool, with {files}>"   # maximum, high risk: run at the evidence step on the
                                      # increment's changed source files; survivors are a note at the gate
 
 flow:

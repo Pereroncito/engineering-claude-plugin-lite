@@ -15,6 +15,11 @@
   or a change round clears the passes, so every required review sees it.
 - The retro counts gates asked against passed on their own, and what the extra passes found.
 
+## 0.3.2
+- Setup suggests plugins only from the official plugin directory. It no longer gives the commands to add another
+  marketplace; skills from elsewhere (Matt Pocock's, for example) stay as examples of what to look for, and skills
+  you already have in `.claude/skills/` work as before.
+
 ## 0.3.1
 - Setup recommends Matt Pocock's `grilling` for the interview step. `grill-me` and `grill-with-docs` set
   `disable-model-invocation`, so only you can start them and a step can't load them; setup now says so for any such
