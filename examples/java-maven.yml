@@ -7,7 +7,7 @@ defaults:
 steps:
   plan:   { model: opus, effort: high }
   review: { model: opus, effort: high }
-  build:  { skills: [superpowers:test-driven-development] }
+  build:  { skills: ["<plugin>:<tdd-skill>"] }
 
 builders:
   - name: orders

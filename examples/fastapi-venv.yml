@@ -2,13 +2,13 @@
 # The agents are the defaults, written out to show a whole step; leave them out and nothing changes.
 # The checks call the project's interpreter directly, so they work without activating the venv.
 steps:
-  brainstorm:  { skills: ["superpowers:brainstorming"] }
-  interview:   { skills: ["mattpocock-skills:grilling"] }
+  brainstorm:  { skills: ["<plugin>:<brainstorming-skill>"] }
+  interview:   { skills: ["<plugin>:<interview-skill>"] }
   research:    { agent: "pereroncito:researcher", model: sonnet }
-  plan:        { agent: "pereroncito:planner", model: opus, skills: ["superpowers:writing-plans"] }
-  build:       { agent: "pereroncito:builder", model: sonnet, skills: ["superpowers:test-driven-development", "superpowers:verification-before-completion"] }
+  plan:        { agent: "pereroncito:planner", model: opus, skills: ["<plugin>:<planning-skill>"] }
+  build:       { agent: "pereroncito:builder", model: sonnet, skills: ["<plugin>:<tdd-skill>", "<plugin>:<verification-skill>"] }
   review:      { agent: "pereroncito:reviewer", model: opus }
-  investigate: { agent: "pereroncito:investigator", model: opus, skills: ["superpowers:systematic-debugging"] }
+  investigate: { agent: "pereroncito:investigator", model: opus, skills: ["<plugin>:<debugging-skill>"] }
 
 builders:
   - name: app
